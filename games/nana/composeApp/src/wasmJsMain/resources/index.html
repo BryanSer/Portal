@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Nana · 七巧记忆桌游</title>
+  <meta name="license" content="CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)" />
+  <!-- NANA_PRELOADS -->
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: #F7F2E8;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior: none;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", sans-serif;
+    }
+    #loading {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 35%, #FFFDF8 0%, #F4ECE0 100%);
+      color: #2F241D;
+      gap: 14px;
+      padding: 24px;
+      z-index: 10;
+    }
+    .nana-badge {
+      width: 64px;
+      height: 84px;
+      border-radius: 12px;
+      background: linear-gradient(145deg, #FFF7DC 0%, #F7DC88 100%);
+      border: 3px solid #C88A14;
+      box-shadow: 0 8px 20px rgba(47, 36, 29, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      font-weight: 800;
+      color: #9A5F04;
+      animation: floatCard 1.5s ease-in-out infinite;
+    }
+    .progress-track {
+      width: min(260px, 76vw);
+      height: 8px;
+      border-radius: 999px;
+      background: #E5D9C5;
+      overflow: hidden;
+      box-shadow: inset 0 1px 2px rgba(47, 36, 29, 0.12);
+    }
+    .progress-fill {
+      height: 100%;
+      width: 6%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #C8533B 0%, #DDA11E 100%);
+      transition: width 0.18s ease-out;
+    }
+    .progress-sub {
+      font-size: 12.5px;
+      color: #7A6656;
+      text-align: center;
+    }
+    @keyframes floatCard {
+      0%, 100% { transform: translateY(0) rotate(-3deg); }
+      50% { transform: translateY(-7px) rotate(3deg); }
+    }
+  </style>
+</head>
+<body>
+  <div id="loading">
+    <div class="nana-badge">7</div>
+    <div style="font-weight:800;font-size:20px;letter-spacing:1px;">Nana · 七巧记忆</div>
+    <div class="progress-track"><div id="loading-bar" class="progress-fill"></div></div>
+    <div id="loading-text" class="progress-sub">正在准备洗牌并加载引擎...</div>
+  </div>
+  <script>
+    window.__NANA_FONT_VER = /* NANA_FONT_VER */ "";
+    (function () {
+      var origFetch = window.fetch;
+      if (!origFetch || typeof ReadableStream === "undefined") return;
+      var bar = document.getElementById("loading-bar");
+      var text = document.getElementById("loading-text");
+      // Expected decompressed byte budget (injected automatically by build-and-sync.sh)
+      var expectedTotal = /* NANA_EXPECTED_BYTES */ 13200000;
+      var tracked = {};
+
+      function updateUi() {
+        if (!document.getElementById("loading")) {
+          window.fetch = origFetch;
+          return;
+        }
+        var loaded = 0;
+        var keys = Object.keys(tracked);
+        for (var i = 0; i < keys.length; i++) {
+          loaded += tracked[keys[i]].loaded;
+        }
+        var denom = Math.max(expectedTotal, loaded || 1);
+        var pct = Math.min(96, Math.max(8, Math.round((loaded / denom) * 100)));
+        if (bar) bar.style.width = pct + "%";
+        if (text) {
+          if (pct >= 95) {
+            text.textContent = "引擎加载完成，正在初始化牌桌...";
+          } else {
+            text.textContent = "正在并行加载引擎与资源... " + pct + "%（首次加载稍候，后续秒开）";
+          }
+        }
+      }
+
+      window.fetch = function (input, init) {
+        if (!document.getElementById("loading")) {
+          window.fetch = origFetch;
+          return origFetch.apply(this, arguments);
+        }
+        var url = typeof input === "string" ? input : (input && input.url) || "";
+        var isHeavy = /\.(wasm|ttf|js)(\?|$)/i.test(url);
+        if (!isHeavy) return origFetch.apply(this, arguments);
+
+        return origFetch.apply(this, arguments).then(function (res) {
+          try {
+            if (!res || !res.ok || !res.body || !res.body.getReader) return res;
+            var cl = parseInt(res.headers.get("content-length") || "0", 10) || 0;
+            var key = url + "#" + Math.random();
+            tracked[key] = { loaded: 0, total: cl };
+            var reader = res.body.getReader();
+            var stream = new ReadableStream({
+              pull: function (controller) {
+                return reader.read().then(function (chunk) {
+                  if (chunk.done) {
+                    if (cl > 0) tracked[key].loaded = Math.max(tracked[key].loaded, cl);
+                    updateUi();
+                    controller.close();
+                    return;
+                  }
+                  tracked[key].loaded += chunk.value.byteLength;
+                  updateUi();
+                  controller.enqueue(chunk.value);
+                }, function (err) {
+                  controller.error(err);
+                });
+              },
+              cancel: function () {
+                return reader.cancel();
+              }
+            });
+            return new Response(stream, {
+              status: res.status,
+              statusText: res.statusText,
+              headers: res.headers
+            });
+          } catch (e) {
+            return res;
+          }
+        });
+      };
+    })();
+  </script>
+  <script src="nanaWeb.js"></script>
+</body>
+</html>

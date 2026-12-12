@@ -1,0 +1,52 @@
+# Local-only configuration & secrets
+local.properties
+*.local.properties
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+
+# Gradle & Kotlin Multiplatform build artifacts
+.gradle/
+.kotlin/
+build/
+**/build/
+out/
+kotlin-js-store/
+
+# Cloudflare Workers / Wrangler local cache, state, credentials & generated deploy bundles
+.cloudflare/
+**/.cloudflare/
+.wrangler/
+**/.wrangler/
+node_modules/
+**/node_modules/
+deploy/cloudflare-web/public/
+deploy/cloudflare-web/src/engine/
+deploy/cloudflare-web/wrangler.local.*
+
+# Python & Agent runtime session artifacts
+__pycache__/
+**/__pycache__/
+*.pyc
+.nana_session*.json
+nana_agent_session*.json
+
+# Local runtime databases & logs
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.log
+
+# IDE & OS metadata
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
