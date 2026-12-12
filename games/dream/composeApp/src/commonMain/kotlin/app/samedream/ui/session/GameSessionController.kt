@@ -1,5 +1,6 @@
 package app.samedream.ui.session
 
+import app.samedream.platform.networking.roomSocket
 import app.samedream.core.engine.*
 import app.samedream.core.level.BuiltInLevels
 import app.samedream.core.level.LevelCodec
@@ -177,41 +178,25 @@ class GameSessionController(
     }
 
     private fun connectWebSocket(httpBase: String, join: RoomJoinResponse) {
-        val wsBase = when {
-            httpBase.startsWith("https://") -> "wss://" + httpBase.removePrefix("https://")
-            httpBase.startsWith("http://") -> "ws://" + httpBase.removePrefix("http://")
-            else -> "wss://$httpBase"
-        }
-        val url = "$wsBase/ws/room/${join.roomCode}?token=${join.sessionToken}"
         wsJob = scope.launch {
             try {
-                httpClient.webSocket(urlString = url) {
-                    wsSession = this
-                    _state.value = _state.value.copy(
-                        myPlayerId = join.playerId,
-                        isConnecting = false,
-                        errorBanner = null,
-                        infoBanner = "已进入联机房间 ${join.roomCode}，可点击「复制邀请链接」发给好友加入！",
-                    )
-                    val pingJob = launch {
-                        while (isActive) {
-                            delay(20_000)
-                            sendPacket(ClientPacket.Ping)
-                        }
-                    }
-                    try {
-                        for (frame in incoming) {
-                            if (frame is Frame.Text) {
-                                val packet = runCatching {
-                                    LevelCodec.json.decodeFromString<ServerPacket>(frame.readText())
-                                }.getOrNull() ?: continue
-                                handleServerPacket(packet)
-                            }
-                        }
-                    } finally {
-                        pingJob.cancel()
-                    }
-                }
+                httpClient.roomSocket(
+                    httpBase, join.roomCode, join.sessionToken,
+                    connected = { session ->
+                        wsSession = session
+                        _state.value = _state.value.copy(
+                            myPlayerId = join.playerId,
+                            isConnecting = false,
+                            errorBanner = null,
+                            infoBanner = "已进入联机房间 ${join.roomCode}，可点击「复制邀请链接」发给好友加入！",
+                        )
+                    },
+                    ping = { sendPacket(ClientPacket.Ping) },
+                    onText = { text ->
+                        runCatching { LevelCodec.json.decodeFromString<ServerPacket>(text) }
+                            .getOrNull()?.let(::handleServerPacket)
+                    },
+                )
             } catch (e: Exception) {
                 if (e !is CancellationException) {
                     _state.value = _state.value.copy(

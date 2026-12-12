@@ -24,7 +24,7 @@ const workerName =
   localProps["cloudflare.workerName"] ||
   "samedream-web";
 const rawDomains =
-  process.env.CLOUDFLARE_DOMAIN || localProps["cloudflare.domain"] || "";
+  process.env.CLOUDFLARE_DOMAIN ?? localProps["cloudflare.domain"] ?? "samedream.app,dream.samedream.app";
 const domains = rawDomains
   .split(",")
   .map((d) => d.trim())

@@ -475,7 +475,7 @@ export function buildAgentHtml(
       <pre id="agent-md" class="md">${escapeHtml(markdown)}</pre>
     </div>
     <footer style="text-align:center;font-size:12.5px;color:#6B594B;padding-top:6px;">
-      GitHub 开源仓库：<a href="https://github.com/BryanSer/NaNa" target="_blank" rel="noopener noreferrer" style="color:#2F64A6;font-weight:700;">BryanSer/NaNa</a>
+      GitHub 开源仓库：<a href="https://github.com/BryanSer/Portal/tree/main/games/nana" target="_blank" rel="noopener noreferrer" style="color:#2F64A6;font-weight:700;">BryanSer/Portal</a>
       &nbsp;·&nbsp;
       Skill 安装：<code>npx skills add BryanSer/NaNa</code>
       &nbsp;·&nbsp;

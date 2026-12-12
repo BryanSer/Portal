@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>核对本机进度 · 同梦</title>
+  <link rel="stylesheet" href="/migration.css">
+  <script defer src="/migration-core.js"></script>
+  <script defer src="/migration-receiver.js"></script>
+</head>
+<body>
+  <main class="migration-card">
+    <p class="eyebrow">同梦 · 新站</p>
+    <h1>核对带来的进度</h1>
+    <p>只迁移你选中的内容。新站已有内容时会默认保留，请确认后再选择替换。</p>
+    <form id="migration-form" hidden>
+      <fieldset id="migration-choices" class="choices">
+        <legend>选择要迁入的内容</legend>
+      </fieldset>
+      <button id="migration-confirm" type="submit" disabled>迁移所选内容</button>
+    </form>
+    <p id="migration-status" class="status" role="status" aria-live="polite">正在等待旧站连接…</p>
+    <p class="privacy">进度只在此设备的两个页面之间传递，不上传到服务器。旧站内容会保留。</p>
+    <a class="secondary" href="/">进入同梦</a>
+    <a id="migration-retry" class="secondary" href="https://samedream.app/migrate/" rel="noreferrer" hidden>回到门户重新迁移</a>
+    <noscript><p>请启用 JavaScript 后迁移。本机原有进度会继续保留。</p></noscript>
+  </main>
+</body>
+</html>

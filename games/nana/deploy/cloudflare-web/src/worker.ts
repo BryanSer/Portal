@@ -1,3 +1,4 @@
+import { generateCode, randomId, responses } from "../../../../../platform/worker/rooms";
 import { DurableObject } from "cloudflare:workers";
 import { NanaEngineBridge } from "./engine/nana-shared-core.mjs";
 import {
@@ -9,7 +10,6 @@ import {
 } from "./agentGuide";
 
 const bridge = NanaEngineBridge.getInstance();
-const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const HTTP_ONLINE_TTL_MS = 120_000;
 const GLOBAL_STATS_DO_KEY = "__GLOBAL_STATS__";
 
@@ -60,43 +60,13 @@ function isExternalAgentRequest(request: Request): boolean {
   return true;
 }
 
-function generateRoomCode(): string {
-  const arr = new Uint8Array(6);
-  crypto.getRandomValues(arr);
-  let out = "";
-  for (let i = 0; i < 6; i++) {
-    out += CODE_CHARS[arr[i] % CODE_CHARS.length];
-  }
-  return out;
-}
-
-function randomId(prefix: string): string {
-  return prefix + crypto.randomUUID().replace(/-/g, "").slice(0, 10);
-}
-
 function randomSeed(): number {
   const arr = new Uint32Array(1);
   crypto.getRandomValues(arr);
   return Date.now() ^ arr[0];
 }
 
-const CORS_HEADERS = {
-  "access-control-allow-origin": "*",
-  "access-control-allow-methods": "GET, POST, DELETE, OPTIONS",
-  "access-control-allow-headers": "Content-Type, Authorization, X-Nana-Client",
-};
-
-function jsonResponse(body: unknown, status = 200, extraHeaders?: Record<string, string>): Response {
-  const text = typeof body === "string" ? body : JSON.stringify(body);
-  return new Response(text, {
-    status,
-    headers: {
-      "content-type": "application/json; charset=utf-8",
-      ...CORS_HEADERS,
-      ...(extraHeaders ?? {}),
-    },
-  });
-}
+const { CORS_HEADERS, jsonResponse } = responses("Content-Type, Authorization, X-Nana-Client");
 
 function extractToken(request: Request, url: URL, body?: any): string {
   const auth = request.headers.get("Authorization") ?? "";
@@ -1096,7 +1066,7 @@ export default {
         ctx.waitUntil(incrementGlobalStats(env, { agentVisits: 1 }).catch(() => {}));
       }
       const body = (await request.json()) as Record<string, unknown>;
-      const roomCode = generateRoomCode();
+      const roomCode = generateCode(6);
       const stub = env.ROOMS.get(env.ROOMS.idFromName(roomCode));
       return stub.fetch("https://room/create", {
         method: "POST",

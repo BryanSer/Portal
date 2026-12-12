@@ -1,0 +1,5 @@
+.dream-migration-notice{display:flex;align-items:center;gap:14px;margin:20px 0;padding:11px 15px;background:#f1e9da;border:1px solid #ddd0ba;border-radius:12px;color:#695741;font-size:14px;line-height:1.5}
+.dream-migration-notice a{white-space:nowrap;color:#93432e;text-underline-offset:3px}
+.dream-migration-notice button{margin-left:auto;align-self:flex-start;border:0;background:transparent;color:#796e60;font-size:21px;line-height:1;cursor:pointer;padding:0 2px}
+.dream-migration-notice a:focus-visible,.dream-migration-notice button:focus-visible{outline:3px solid #246daf;outline-offset:4px}
+@media(max-width:520px){.dream-migration-notice{gap:9px;font-size:12px;padding:10px}}

@@ -133,7 +133,7 @@ export function renderAgentMarkdown(origin: string, room?: AgentRoomSummary): st
 > You have been invited to play **Same Dream (同梦)**, a cooperative hidden-information house-decorating deduction board game (inspired by *Décorum*).
 > **Base URL**: \`${origin}\`  
 > **Machine-Readable Catalog**: \`GET ${origin}/api/agent/catalog\`  
-> **Installable Agent Skill (with zero-dependency Python long-polling CLI)**: \`npx skills add BryanSer/SameDream@samedream-player\` (Source: https://github.com/BryanSer/SameDream/tree/main/skills/samedream-player)
+> **Installable Agent Skill (with zero-dependency Python long-polling CLI)**: \`npx skills add BryanSer/SameDream@samedream-player\` (Source: https://github.com/BryanSer/Portal/tree/main/games/dream/skills/samedream-player)
 
 ${roomSection}
 ---
@@ -379,7 +379,7 @@ export function renderAgentHtml(origin: string, room?: AgentRoomSummary): string
         <a class="btn btn-primary" href="${escapeHtml(humanUrl)}">打开人类玩家界面</a>
         <a class="btn btn-mint" href="${escapeHtml(mdUrl)}">纯 Markdown 规格</a>
         <a class="btn" href="${escapeHtml(origin)}/api/agent/catalog">JSON 目录</a>
-        <a class="btn" href="https://github.com/BryanSer/SameDream" target="_blank" rel="noopener noreferrer">GitHub 仓库</a>
+        <a class="btn" href="https://github.com/BryanSer/Portal/tree/main/games/dream" target="_blank" rel="noopener noreferrer">GitHub 仓库</a>
       </div>
     </header>
 

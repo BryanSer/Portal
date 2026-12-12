@@ -136,7 +136,7 @@ flowchart TB
 
 ### 环境要求
 - JDK 17+（推荐 JDK 19+）
-- Node.js 20+（用于 Webpack 打包及 Cloudflare 部署）
+- Node.js 22+（用于 Webpack 打包及 Cloudflare 部署）
 - Cloudflare CLI (`cf`)（部署至 Cloudflare Workers 时需要）
 
 ### 运行单元测试与服务端集成测试
@@ -155,20 +155,17 @@ flowchart TB
 ./gradlew :composeApp:wasmJsBrowserDevelopmentRun
 ```
 
-### 生产构建与部署至 Cloudflare Workers
+### 在 Portal 中构建
 
-```bash
-# 1. 运行全量测试，编译 Kotlin/JS 引擎与 Compose WasmJS 生产包并同步至 deploy/cloudflare-web
-./deploy/cloudflare-web/build-and-sync.sh
+本项目与另一款游戏共用仓库根目录的 Gradle 版本清单、Kotlin 平台源码、Webpack 规则和 Worker 工具。请保留完整仓库目录。在本游戏目录中运行以下命令可回到仓库根目录进行构建。
 
-# 2. 安装 Worker 构建依赖（首次）
-cd deploy/cloudflare-web && npm install
-
-# 3. 确认已通过 `cf auth login` 登录 Cloudflare，部署上线
-./deploy.sh
+```sh
+cd ../..
+npm ci
+npm run build:nana
 ```
 
-*(如需部署到自己的域名，请先修改 `deploy/cloudflare-web/cloudflare.config.ts` 中的 `domains` 与 Worker 名称。)*
+需要同时运行门户与两款游戏时，按[仓库首页](../../README.md)的完整步骤执行。单独构建、打包和测试都不会自动部署。上文的 Agent Skill 安装命令仍使用[原始发布仓库](https://github.com/BryanSer/NaNa)，当前源码位于本目录的 `skills/` 下。
 
 ---
 

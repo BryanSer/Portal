@@ -43,11 +43,12 @@ val generateLocalAppConfig by tasks.registering {
 kotlin {
     @OptIn(ExperimentalWasmDsl::class)
     wasmJs {
-        moduleName = "samedreamWeb"
+        outputModuleName.set("samedreamWeb")
         browser {
             val rootDirPath = project.rootDir.path
             val projectDirPath = project.projectDir.path
             commonWebpackConfig {
+                configDirectory = rootProject.file("../../tooling/webpack")
                 outputFileName = "samedreamWeb.js"
                 devServer = (devServer ?: KotlinWebpackConfig.DevServer()).apply {
                     static = (static ?: mutableListOf()).apply {
@@ -62,6 +63,7 @@ kotlin {
 
     sourceSets {
         commonMain {
+            kotlin.srcDir(rootProject.file("../../platform/networking/src/commonMain/kotlin"))
             kotlin.srcDir(generatedConfigDir)
             dependencies {
                 implementation(projects.sharedCore)
@@ -79,6 +81,9 @@ kotlin {
                 implementation(libs.ktor.serialization.kotlinx.json)
             }
         }
+        wasmJsMain {
+            kotlin.srcDir(rootProject.file("../../platform/browser/src/wasmJsMain/kotlin"))
+        }
         wasmJsMain.dependencies {
             implementation(libs.ktor.client.js)
         }
@@ -87,4 +92,10 @@ kotlin {
 
 tasks.withType<KotlinCompilationTask<*>>().configureEach {
     dependsOn(generateLocalAppConfig)
+}
+
+// A different assets host must also invalidate the generated webpack bundle.
+tasks.withType<org.jetbrains.kotlin.gradle.targets.js.webpack.KotlinWebpack>().configureEach {
+    inputs.property("sharedAssetsOrigin", providers.environmentVariable("SHARED_ASSETS_ORIGIN").orElse(""))
+    inputs.dir(rootProject.file("../../tooling/webpack"))
 }

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>迁移本机进度 · 同梦</title>
+  <link rel="stylesheet" href="/migrate/migration.css">
+  <script defer src="/migrate/migration-core.js"></script>
+  <script defer src="/migrate/export.js"></script>
+</head>
+<body>
+  <main class="migration-card">
+    <a class="back" href="/">返回桌游室</a>
+    <p class="eyebrow">同梦 · 本机进度</p>
+    <h1>把小屋带到新站</h1>
+    <p>可迁移这台设备上同梦的工坊草稿、自制关卡、教程进度和社区编辑权限。旧站内容会保留。</p>
+    <ul id="migration-summary" class="summary" hidden></ul>
+    <p class="privacy">进度只在两个页面之间传递，不会通过网址或服务器传输。请在新窗口核对后确认迁移。</p>
+    <p id="migration-status" class="status" role="status" aria-live="polite">正在检查本机进度…</p>
+    <button id="migration-start" type="button" disabled>打开新站并准备迁移</button>
+    <a class="secondary" href="https://dream.samedream.app/" rel="noreferrer">直接进入新站</a>
+    <noscript><p>请启用 JavaScript 后迁移。本机原有进度会继续保留。</p></noscript>
+  </main>
+</body>
+</html>

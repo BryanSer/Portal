@@ -16,7 +16,6 @@ local.properties
 build/
 **/build/
 out/
-kotlin-js-store/
 
 # Cloudflare Workers / Wrangler local cache, state, credentials & generated deploy bundles
 .cloudflare/

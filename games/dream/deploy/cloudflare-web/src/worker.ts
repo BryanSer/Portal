@@ -1,3 +1,4 @@
+import { generateCode, randomId, responses } from "../../../../../platform/worker/rooms";
 import { DurableObject } from "cloudflare:workers";
 import { SameDreamEngineBridge } from "./engine/samedream-shared-core.mjs";
 import {
@@ -10,27 +11,8 @@ import {
 } from "./agent-guide";
 
 const bridge = SameDreamEngineBridge.getInstance();
-const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
-function generateRoomCode(): string {
-  const arr = new Uint8Array(6);
-  crypto.getRandomValues(arr);
-  let out = "";
-  for (let i = 0; i < 6; i++) {
-    out += CODE_CHARS[arr[i] % CODE_CHARS.length];
-  }
-  return out;
-}
-
-function randomId(prefix: string): string {
-  return prefix + crypto.randomUUID().replace(/-/g, "").slice(0, 10);
-}
-
-const CORS_HEADERS = {
-  "access-control-allow-origin": "*",
-  "access-control-allow-methods": "GET, POST, DELETE, OPTIONS",
-  "access-control-allow-headers": "Content-Type, Authorization",
-};
+const { CORS_HEADERS, jsonResponse } = responses();
 
 const HTTP_AGENT_ONLINE_TTL_MS = 120_000;
 const VALID_EMOTES = new Set(["THINKING", "CONFLICTED", "PANIC", "CELEBRATE"]);
@@ -115,18 +97,6 @@ function normalizeAgentAction(raw: any): { ok: true; action: any } | { ok: false
   return { ok: true, action: { ...raw, type } };
 }
 
-function jsonResponse(body: unknown, status = 200, extraHeaders?: Record<string, string>): Response {
-  const text = typeof body === "string" ? body : JSON.stringify(body);
-  return new Response(text, {
-    status,
-    headers: {
-      "content-type": "application/json; charset=utf-8",
-      ...CORS_HEADERS,
-      ...(extraHeaders ?? {}),
-    },
-  });
-}
-
 const VALID_STAT_METRICS = new Set(["page_views", "total_matches", "agent_visits"]);
 
 async function incrementGlobalStat(env: Env, metric: "page_views" | "total_matches" | "agent_visits"): Promise<void> {
@@ -145,13 +115,7 @@ export interface Env {
 }
 
 function generateLevelCode(): string {
-  const arr = new Uint8Array(4);
-  crypto.getRandomValues(arr);
-  let out = "LV-";
-  for (let i = 0; i < 4; i++) {
-    out += CODE_CHARS[arr[i] % CODE_CHARS.length];
-  }
-  return out;
+  return "LV-" + generateCode(4);
 }
 
 export class LevelCatalogDurableObject extends DurableObject<Env> {
@@ -1275,7 +1239,7 @@ export default {
     if (url.pathname === "/api/agent/rooms" && request.method === "POST") {
       await incrementGlobalStat(env, "agent_visits");
       const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
-      const roomCode = generateRoomCode();
+      const roomCode = generateCode(6);
       const stub = env.ROOMS.get(env.ROOMS.idFromName(roomCode));
       return stub.fetch("https://room/agent/create", {
         method: "POST",
@@ -1343,7 +1307,7 @@ export default {
 
     if (url.pathname === "/api/rooms" && request.method === "POST") {
       const body = (await request.json()) as Record<string, unknown>;
-      const roomCode = generateRoomCode();
+      const roomCode = generateCode(6);
       const stub = env.ROOMS.get(env.ROOMS.idFromName(roomCode));
       return stub.fetch("https://room/create", {
         method: "POST",

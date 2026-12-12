@@ -121,7 +121,7 @@ python3 skills/samedream-player/scripts/samedream_agent.py emote    --room {ROOM
 
 ### 环境要求
 - **JDK 17+**
-- **Node.js 20+**（仅 Cloudflare Workers 边缘部署需要）
+- **Node.js 22+**（门户及 Worker 工具需要）
 
 ### 1. 初始化本地配置（不会提交至 Git）
 
@@ -145,17 +145,17 @@ cp local.properties.example local.properties
 ./gradlew :composeApp:wasmJsBrowserDevelopmentRun
 ```
 
-### 3. 生产构建与 Cloudflare 部署
+### 在 Portal 中构建
 
-```bash
-# 一键编译 shared-core JS 引擎与 Compose WasmJS 前端并同步至 deploy/cloudflare-web
-./gradlew :syncCloudflareAssets
+本项目与另一款游戏共用仓库根目录的 Gradle 版本清单、Kotlin 平台源码、Webpack 规则和 Worker 工具。请保留完整仓库目录。在本游戏目录中运行以下命令可回到仓库根目录进行构建。
 
-# 进入 Cloudflare 部署目录构建并发布（域名与 workerName 自动读取 local.properties 或环境变量）
-cd deploy/cloudflare-web
-npm install
-npx wrangler deploy   # 或使用 Cloudflare CLI (cf deploy)
+```sh
+cd ../..
+npm ci
+npm run build:dream
 ```
+
+需要同时运行门户与两款游戏时，按[仓库首页](../../README.md)的完整步骤执行。单独构建、打包和测试都不会自动部署。上文的 Agent Skill 安装命令仍使用[原始发布仓库](https://github.com/BryanSer/SameDream)，当前源码位于本目录的 `skills/` 下。
 
 ---
 

@@ -1,17 +1,15 @@
 package app.samedream.nana.ui.platform
 
+import app.samedream.platform.web.BrowserCapabilities
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.WebElementView
 import kotlinx.browser.document
-import kotlinx.browser.window
 import org.w3c.dom.HTMLDivElement
 
-actual fun defaultServerBaseUrl(): String {
-    val origin = window.location.origin
-    return if (origin.startsWith("http://") || origin.startsWith("https://")) origin else "https://nana.samedream.app"
-}
+actual fun defaultServerBaseUrl(): String =
+    BrowserCapabilities.currentHttpOrigin("https://nana.samedream.app")
 
 actual fun buildInviteUrl(roomCode: String): String {
     val origin = defaultServerBaseUrl().trimEnd('/')
@@ -28,51 +26,27 @@ actual fun buildAgentGuideUrl(): String {
     return "$origin/agent"
 }
 
-private fun jsCopyToClipboard(text: String): Unit = js(
-    "(navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(text).catch(function(){}) : undefined)"
-)
-
 actual fun copyTextToClipboard(text: String) {
-    runCatching { jsCopyToClipboard(text) }
+    BrowserCapabilities.copyTextToClipboard(text)
 }
-
-private fun jsOpenExternalUrl(url: String): Unit = js(
-    "(window.open ? window.open(url, '_blank', 'noopener,noreferrer') : undefined)"
-)
 
 actual fun openExternalUrl(url: String) {
-    runCatching { jsOpenExternalUrl(url) }
+    BrowserCapabilities.openExternalUrl(url)
 }
 
-private fun jsSetLocalStorage(key: String, value: String): Unit = js(
-    "(window.localStorage ? window.localStorage.setItem(key, value) : undefined)"
-)
-
-private fun jsGetLocalStorage(key: String): String? = js(
-    "(window.localStorage ? window.localStorage.getItem(key) : null)"
-)
-
-private fun jsRemoveLocalStorage(key: String): Unit = js(
-    "(window.localStorage ? window.localStorage.removeItem(key) : undefined)"
-)
-
-private fun jsSetHash(hash: String): Unit = js(
-    "(window.history && window.history.replaceState ? window.history.replaceState(null, '', hash || window.location.pathname) : (window.location.hash = hash))"
-)
-
 actual fun saveLocalStorage(key: String, value: String) {
-    runCatching { jsSetLocalStorage(key, value) }
+    BrowserCapabilities.saveLocalStorage(key, value)
 }
 
 actual fun loadLocalStorage(key: String): String? =
-    runCatching { jsGetLocalStorage(key) }.getOrNull()
+    BrowserCapabilities.loadLocalStorage(key)
 
 actual fun removeLocalStorage(key: String) {
-    runCatching { jsRemoveLocalStorage(key) }
+    BrowserCapabilities.removeLocalStorage(key)
 }
 
 actual fun setUrlHash(hash: String) {
-    runCatching { jsSetHash(hash) }
+    BrowserCapabilities.setUrlHash(hash)
 }
 
 @OptIn(ExperimentalComposeUiApi::class)

@@ -1,0 +1,25 @@
+{
+  "name": "same-dream-portal",
+  "private": true,
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "build": "python3 tools/build.py",
+    "build:portal": "python3 tools/build.py portal",
+    "build:nana": "python3 tools/build.py nana",
+    "build:dream": "python3 tools/build.py dream",
+    "bundle": "python3 tools/bundle_workers.py",
+    "test": "node --test tests/*.test.cjs",
+    "test:smoke": "node tests/smoke.cjs",
+    "start": "node tools/preview.cjs",
+    "test:portal": "node tests/portal.cjs",
+    "test:workers": "node tests/workers.cjs",
+    "verify": "npm test && npm run test:workers && npm run test:portal && npm run test:smoke"
+  },
+  "devDependencies": {
+    "miniflare": "5.20261208.0",
+    "playwright": "1.64.1",
+    "wrangler": "4.173.0"
+  }
+}

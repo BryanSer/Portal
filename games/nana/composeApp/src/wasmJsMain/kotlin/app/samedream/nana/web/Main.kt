@@ -9,15 +9,21 @@ import org.jetbrains.compose.resources.ExperimentalResourceApi
 import org.jetbrains.compose.resources.configureWebResources
 
 private fun jsFontVersion(): String = js("(typeof window !== 'undefined' && window.__NANA_FONT_VER ? String(window.__NANA_FONT_VER) : '')")
+private fun jsSharedFontUrl(): String = js("(typeof window !== 'undefined' && window.__SHARED_FONT_URL ? String(window.__SHARED_FONT_URL) : '')")
 
 @OptIn(ExperimentalComposeUiApi::class, ExperimentalResourceApi::class)
 fun main() {
     val fontVer = runCatching { jsFontVersion() }.getOrDefault("")
-    if (fontVer.isNotEmpty()) {
+    val sharedFontUrl = runCatching { jsSharedFontUrl() }.getOrDefault("").trim()
+    if (fontVer.isNotEmpty() || sharedFontUrl.isNotEmpty()) {
         configureWebResources {
             resourcePathMapping { path ->
                 val rel = "./${path.removePrefix("./")}"
-                if (path.endsWith(".ttf") && !path.contains("?")) "$rel?v=$fontVer" else rel
+                when {
+                    sharedFontUrl.isNotEmpty() && path.substringBefore('?').endsWith(".ttf") -> sharedFontUrl
+                    fontVer.isNotEmpty() && path.endsWith(".ttf") && !path.contains("?") -> "$rel?v=$fontVer"
+                    else -> rel
+                }
             }
         }
     }

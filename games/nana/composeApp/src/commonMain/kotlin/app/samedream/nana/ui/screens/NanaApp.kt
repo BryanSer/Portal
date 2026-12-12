@@ -506,7 +506,7 @@ private fun NativeTributeFooter(
         <div style="text-align:center;font-size:12px;line-height:1.65;color:#7A6656;padding:2px 4px;">
           <div>致敬实体桌游《Nana / Trio》（设计师：<strong style="color:#2F241D;">宮野華也</strong> Kaya Miyano）· 基于 Kotlin Multiplatform + Compose WebAssembly 构建</div>
           <div style="margin-top:3px;">
-            <a href="$NANA_GITHUB_URL" target="_blank" rel="noopener noreferrer" style="color:#2F64A6;font-weight:700;text-decoration:none;">GitHub: BryanSer/NaNa</a>
+            <a href="$NANA_GITHUB_URL" target="_blank" rel="noopener noreferrer" style="color:#2F64A6;font-weight:700;text-decoration:none;">GitHub: BryanSer/Portal</a>
             <span style="margin:0 8px;color:#978475;">·</span>
             <a href="$NANA_LICENSE_URL" target="_blank" rel="noopener noreferrer" style="color:#6B594B;font-weight:700;text-decoration:none;">开源协议：CC BY-SA 4.0</a>
           </div>
@@ -521,7 +521,7 @@ private fun NativeTributeFooter(
     )
 }
 
-internal const val NANA_GITHUB_URL = "https://github.com/BryanSer/NaNa"
+internal const val NANA_GITHUB_URL = "https://github.com/BryanSer/Portal/tree/main/games/nana"
 internal const val NANA_LICENSE_URL = "https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans"
 
 private fun formatStatCount(value: Long): String {
@@ -643,7 +643,7 @@ internal fun OpenSourceFooter(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = "GitHub: BryanSer/NaNa",
+                text = "GitHub: BryanSer/Portal",
                 fontSize = if (compact) 11.sp else 12.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = NanaColors.CobaltBlue,

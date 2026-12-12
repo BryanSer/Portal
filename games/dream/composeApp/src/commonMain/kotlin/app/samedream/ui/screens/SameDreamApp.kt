@@ -555,7 +555,7 @@ private fun LobbyScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     OutlinedButton(
-                        onClick = { openExternalUrl("https://github.com/BryanSer/SameDream") },
+                        onClick = { openExternalUrl("https://github.com/BryanSer/Portal/tree/main/games/dream") },
                         colors = E3ButtonStyles.secondaryColors(),
                         border = E3ButtonStyles.secondaryBorder(true),
                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
@@ -867,7 +867,7 @@ private fun AboutScreen(
                     color = E3Colors.InkBrown,
                 )
                 Text(
-                    text = "项目代码、像素美术与 AI Agent Skill 已全部开源：https://github.com/BryanSer/SameDream",
+                    text = "项目代码、像素美术与 AI Agent Skill 已全部开源：https://github.com/BryanSer/Portal/tree/main/games/dream",
                     fontSize = if (isWide) 13.sp else 12.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = E3Colors.InkBrown,
@@ -885,7 +885,7 @@ private fun AboutScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Button(
-                        onClick = { openExternalUrl("https://github.com/BryanSer/SameDream") },
+                        onClick = { openExternalUrl("https://github.com/BryanSer/Portal/tree/main/games/dream") },
                         colors = E3ButtonStyles.primaryColors(E3Colors.InkBrown),
                         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 7.dp),
                     ) {

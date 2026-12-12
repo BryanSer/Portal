@@ -28,25 +28,12 @@ fun localProperty(key: String, default: String = ""): String {
 
 extra["localProperty"] = ::localProperty
 
-tasks.register("syncCloudflareAssets") {
+// Preserve the original Gradle entry point and use the same verification and
+// packaging as the root build. A plain Gradle distribution is self-contained.
+tasks.register<Exec>("syncCloudflareAssets") {
     group = "deployment"
-    description = "Build and sync shared-core JS engine and Compose WasmJS web assets into deploy/cloudflare-web"
-    dependsOn(
-        ":shared-core:jsBrowserProductionLibraryDistribution",
-        ":composeApp:wasmJsBrowserDistribution",
-    )
-    doLast {
-        val engineDir = rootProject.file("deploy/cloudflare-web/src/engine")
-        val publicDir = rootProject.file("deploy/cloudflare-web/public")
-        delete(engineDir, publicDir)
-        copy {
-            from(rootProject.file("shared-core/build/dist/js/productionLibrary"))
-            include("*.mjs")
-            into(engineDir)
-        }
-        copy {
-            from(rootProject.file("composeApp/build/dist/wasmJs/productionExecutable"))
-            into(publicDir)
-        }
-    }
+    description = "Package the game and JS engine without deploying"
+    dependsOn(":shared-core:jsBrowserProductionLibraryDistribution", ":composeApp:wasmJsBrowserDistribution")
+    commandLine("python3", "../../tools/build.py", "dream", "--skip-gradle")
+    if (System.getenv("SHARED_ASSETS_ORIGIN").isNullOrBlank()) args("--standalone")
 }

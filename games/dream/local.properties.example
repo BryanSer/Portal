@@ -23,5 +23,5 @@ samedream.server.allowedHosts=
 # Optional Cloudflare Worker deployment settings (read by deploy/cloudflare-web/cloudflare.config.ts)
 cloudflare.workerName=samedream-web
 # Comma-separated custom domains (leave blank to deploy to *.workers.dev)
-cloudflare.domain=
-cloudflare.workersDev=true
+cloudflare.domain=samedream.app,dream.samedream.app
+cloudflare.workersDev=false
