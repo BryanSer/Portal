@@ -3,6 +3,7 @@ import importlib.util
 import os
 from pathlib import Path
 import sys
+from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import call, patch
 
@@ -39,7 +40,7 @@ class BuildCommandTest(unittest.TestCase):
     def test_all_uses_one_root_gradle_process(self):
         portal, package, run = self.run_main("all")
         self.assert_command(run, ":build")
-        portal.assert_called_once_with()
+        portal.assert_called_once_with("https://assets.example.test", "same-skiko")
         self.assertEqual(package.call_args_list, [
             call("nana", "https://assets.example.test"),
             call("dream", "https://assets.example.test"),
@@ -65,18 +66,34 @@ class BuildCommandTest(unittest.TestCase):
     def test_skip_gradle_still_packages_both_games(self):
         portal, package, run = self.run_main("all", "--skip-gradle")
         run.assert_not_called()
-        portal.assert_called_once_with()
+        portal.assert_called_once_with("https://assets.example.test", "same-skiko")
         self.assertEqual(package.call_count, 2)
 
     def test_portal_only_does_not_build_or_package_games(self):
         portal, package, run = self.run_main("portal")
-        portal.assert_called_once_with()
+        portal.assert_called_once_with("https://assets.example.test", None)
         package.assert_not_called()
         run.assert_not_called()
 
     def test_mismatched_skiko_hashes_still_fail(self):
         with self.assertRaisesRegex(ValueError, "different Skiko runtimes"):
             self.run_main("all", "--skip-gradle", hashes=[["hash-a"], ["hash-b"]])
+
+    def test_portal_only_uses_last_shared_runtime_and_current_font(self):
+        with TemporaryDirectory() as tmp, patch.object(build, "SKIKO_LOCK", Path(tmp) / "skiko.sha256"):
+            origin = "https://cdn.example.test"
+            expected = [origin + "/skiko/" + "a" * 64 + ".wasm",
+                        origin + "/fonts/" + build.digest(build.FONTS / "zh.ttf") + ".ttf"]
+            self.assertEqual(build.portal_assets(origin, "a" * 64), expected)
+            self.assertEqual(build.portal_assets(origin, None), expected)
+            self.assertEqual(build.portal_assets("", None), [])
+            expected[0] = origin + "/skiko/" + "b" * 64 + ".wasm"
+            self.assertEqual(build.portal_assets(origin, "b" * 64), expected)
+            self.assertEqual(build.portal_assets(origin, None), expected)
+
+    def test_invalid_runtime_pin_cannot_inject_markup(self):
+        with self.assertRaises(ValueError):
+            build.portal_assets("https://cdn.example.test", "</script>")
 
 
 if __name__ == "__main__":

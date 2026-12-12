@@ -17,12 +17,20 @@ const path = require('node:path');
 const ROOT = path.resolve(__dirname, '..');
 const timeout = Number(process.env.SMOKE_TIMEOUT_MS || 120000);
 const sourceAssetsOrigin = new URL(process.env.SMOKE_ASSETS_ORIGIN || 'https://assets.samedream.app').origin;
+const sourceOrigins = {
+  portal: 'https://samedream.app',
+  dream: 'https://dream.samedream.app',
+  nana: 'https://nana.samedream.app',
+  assets: sourceAssetsOrigin,
+};
 const hostNames = {
+  portal: 'portal.samedream.test',
   dream: 'dream.samedream.test',
   nana: 'nana.samedream.test',
   assets: 'assets.samedream.test',
 };
 const outputDirectories = {
+  portal: path.join(ROOT, 'deploy/portal/public'),
   dream: path.join(ROOT, 'games/dream/deploy/cloudflare-web/public'),
   nana: path.join(ROOT, 'games/nana/deploy/cloudflare-web/public'),
   assets: path.join(ROOT, 'deploy/assets/public'),
@@ -50,6 +58,8 @@ const contentTypes = {
 let browser;
 let server;
 let assetOrigin;
+let localOrigins;
+let expectedSharedUrls;
 let phase = 'setup';
 let failures = [];
 let requests = [];
@@ -68,8 +78,11 @@ function fail(message) {
 }
 
 function rewriteOrigins(value) {
-  return value.split(sourceAssetsOrigin).join(assetOrigin)
-    .split(sourceAssetsOrigin.replaceAll('/', '\\/')).join(assetOrigin.replaceAll('/', '\\/'));
+  for (const [kind, origin] of Object.entries(sourceOrigins)) {
+    value = value.split(origin).join(localOrigins[kind])
+      .split(origin.replaceAll('/', '\\/')).join(localOrigins[kind].replaceAll('/', '\\/'));
+  }
+  return value;
 }
 
 function globPattern(value) {
@@ -214,7 +227,7 @@ async function serve(request, response) {
     (extension === '.wasm' && sharedSkikoHashes.has(digest(body))))) {
     fail(`Game loaded a local copy of a shared resource: ${url.href}`);
   }
-  if (['.html', '.js', '.mjs'].includes(extension)) body = Buffer.from(rewriteOrigins(body.toString('utf8')));
+  if (['.html', '.js', '.mjs', '.json'].includes(extension)) body = Buffer.from(rewriteOrigins(body.toString('utf8')));
   const headers = outputHeaders(kind, url.pathname, url.origin);
   headers['content-type'] = contentTypes[extension] || 'application/octet-stream';
   // Match compressed delivery. In particular, 8 MiB of uncompressed Skiko
@@ -257,8 +270,9 @@ async function startServer() {
     server.listen(0, '127.0.0.1', resolve);
   });
   const port = server.address().port;
-  assetOrigin = `http://${hostNames.assets}:${port}`;
-  return Object.fromEntries(Object.entries(hostNames).map(([kind, host]) => [kind, `http://${host}:${port}`]));
+  localOrigins = Object.fromEntries(Object.entries(hostNames).map(([kind, host]) => [kind, `http://${host}:${port}`]));
+  assetOrigin = localOrigins.assets;
+  return localOrigins;
 }
 
 function sharedRequests(start) {
@@ -281,6 +295,10 @@ function assertDownloadedOnce(start, order) {
 async function loadGame(page, game, origins) {
   console.log(`Loading ${game} at ${origins[game]}`);
   await page.goto(origins[game] + '/', { waitUntil: 'domcontentloaded', timeout });
+  await waitForGame(page, game, origins);
+}
+
+async function waitForGame(page, game, origins) {
   // Compose can put the drawing canvas inside an open shadow root.
   await page.locator('#loading').waitFor({ state: 'detached', timeout });
   const canvas = page.locator('canvas:visible').first();
@@ -295,18 +313,22 @@ async function loadGame(page, game, origins) {
   }).map((name) => new URL(name).pathname));
   assert.equal(localWasm.size, 1,
     `${game} must request only its application Wasm locally; saw ${[...localWasm].join(', ')}`);
+  const shared = [...new Set(resources.filter((name) => {
+    const url = new URL(name);
+    return url.origin === assetOrigin && sharedKind(url.pathname);
+  }))].sort();
   for (const kind of ['skiko', 'font']) {
-    assert.ok(resources.some((name) => {
+    assert.equal(shared.filter((name) => {
       const url = new URL(name);
-      return url.origin === assetOrigin && sharedKind(url.pathname) === kind;
-    }), `${game} must load the shared ${kind} URL`);
+      return sharedKind(url.pathname) === kind;
+    }).length, 1, `${game} must load exactly one shared ${kind} URL`);
   }
+  if (expectedSharedUrls) assert.deepEqual(shared, expectedSharedUrls, 'Games must use the same two shared URLs');
+  else expectedSharedUrls = shared;
   console.log(`${game} rendered a visible canvas and removed #loading`);
 }
 
-async function checkOrder(order, origins) {
-  phase = order.join(' → ');
-  const start = requests.length;
+async function testPage(origins) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: 'block' });
   context.setDefaultTimeout(timeout);
   const page = await context.newPage();
@@ -322,6 +344,13 @@ async function checkOrder(order, origins) {
     if (response.status() >= 400) fail(`Resource returned HTTP ${response.status()}: ${response.url()}`);
     if (response.fromServiceWorker()) fail(`Resource unexpectedly came from a service worker: ${response.url()}`);
   });
+  return { context, page };
+}
+
+async function checkOrder(order, origins) {
+  phase = order.join(' → ');
+  const start = requests.length;
+  const { context, page } = await testPage(origins);
   try {
     for (const game of order) {
       phase = `${order.join(' → ')} / ${game}`;
@@ -331,6 +360,46 @@ async function checkOrder(order, origins) {
       assert.equal(failures.length, 0, failures.join('\n'));
     }
     console.log(`PASS ${order.join(' → ')}: one shared Skiko download and one shared font download`);
+  } finally {
+    await context.close();
+  }
+}
+
+async function checkPortal(game, origins) {
+  const order = ['portal', game];
+  phase = order.join(' → ');
+  const start = requests.length;
+  const { context, page } = await testPage(origins);
+  try {
+    console.log(`Loading portal before ${game} with a cold browser cache`);
+    await page.goto(origins.portal + '/', { waitUntil: 'domcontentloaded', timeout });
+    await page.waitForFunction((urls) => {
+      const loaded = performance.getEntriesByType('resource').map((entry) => entry.name);
+      return urls.every((url) => loaded.includes(url));
+    }, expectedSharedUrls, { timeout });
+    await page.waitForLoadState('networkidle', { timeout: Math.min(timeout, 30000) });
+    await Promise.all([...serverTasks]);
+    assertDownloadedOnce(start, order);
+    assert.deepEqual(sharedRequests(start).map((request) => request.url).sort(), expectedSharedUrls,
+      'Portal must preload the exact two URLs used by the games');
+    const early = requests.slice(start);
+    assert.deepEqual(early.filter((request) => ['dream', 'nana'].includes(request.kind)), [],
+      'Portal must not request either game before a card is selected');
+    assert.deepEqual(early.filter((request) => /\.(wasm|ttf|otf|woff2?)$/i.test(request.pathname))
+      .map((request) => request.url).sort(), expectedSharedUrls,
+      'Portal must preload only the shared renderer and Chinese font');
+    assert.equal(failures.length, 0, failures.join('\n'));
+
+    phase = `${order.join(' → ')} / game`;
+    await Promise.all([
+      page.waitForURL(origins[game] + '/', { timeout }),
+      page.locator(`a.game[href="${origins[game]}/"]`).click(),
+    ]);
+    await waitForGame(page, game, origins);
+    await Promise.all([...serverTasks]);
+    assertDownloadedOnce(start, order);
+    assert.equal(failures.length, 0, failures.join('\n'));
+    console.log(`PASS portal → ${game}: both shared resources came from the warmed browser cache`);
   } finally {
     await context.close();
   }
@@ -373,8 +442,10 @@ async function main() {
   browser = await chromium.launch(launchOptions);
   await checkOrder(['dream', 'nana'], origins);
   await checkOrder(['nana', 'dream'], origins);
+  await checkPortal('dream', origins);
+  await checkPortal('nana', origins);
   assert.equal(failures.length, 0, failures.join('\n'));
-  console.log('PASS both directions with fresh browser contexts; no local shared-resource fallback, resource failures, or JavaScript errors');
+  console.log('PASS direct game switches and both portal entries; no duplicate shared downloads, private game preloads, resource failures, or JavaScript errors');
 }
 
 const watchdog = setTimeout(() => {
@@ -382,7 +453,7 @@ const watchdog = setTimeout(() => {
   process.exitCode = 1;
   setTimeout(() => process.exit(1), 5000).unref();
   cleanup().finally(() => process.exit(1));
-}, Number.isFinite(timeout) ? 4 * timeout + 60000 : 60000);
+}, Number.isFinite(timeout) ? 8 * timeout + 60000 : 60000);
 watchdog.unref();
 
 for (const signal of ['SIGINT', 'SIGTERM']) {

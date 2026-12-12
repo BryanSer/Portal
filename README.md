@@ -48,15 +48,21 @@ portal
     └── networking    联机连接与心跳
 ```
 
-- [apps/portal](apps/portal/) 使用静态 HTML、系统字体和 SVG。选定游戏之后才请求对应的 WebAssembly。
+- [apps/portal](apps/portal/) 使用静态 HTML、系统字体和 SVG。门户先显示游戏卡片，浏览器空闲时以低优先级预取共享的 Skiko 渲染器和中文字体。选择游戏后才加载该游戏的 JS 和应用 Wasm。
 - [games/dream](games/dream/) 和 [games/nana](games/nana/) 各自维护 `composeApp`、`shared-core`、`shared-protocol`、`server` 和 Worker。Gradle 模块路径分别为 `:games:dream:<模块>` 和 `:games:nana:<模块>`。规则、AI、对局消息和数据库分别演进。
 - [platform](platform/) 中的 `:platform:browser` 和 `:platform:networking` 是两款游戏直接依赖的 KMP 模块，提供浏览器操作、WebSocket 帧接收与心跳。该目录还包含 Worker 房间码和响应工具，以及共用中文字库。
 - [gradle/game.gradle.kts](gradle/game.gradle.kts) 为每个游戏定义相同的构建流程。游戏的 `assemble` 生成客户端和 JS 引擎，`check` 运行 JVM 测试，`build` 汇总两者。
 - [gradle/libs.versions.toml](gradle/libs.versions.toml) 统一 Kotlin 2.1.21、Compose Multiplatform 1.9.3 和 Ktor 3.1.2。两款游戏及共享平台模块都由根 Gradle 多模块工程管理。
 - [Webpack 规则](tooling/webpack/shared-assets.js)在打包时生成 Skiko 的 SHA-256 路径。[构建工具](tools/build.py)核对 JS 中的 URL、生成 preload 和缓存头，并校验两个游戏的 Skiko 一致。两款游戏分别发布应用 Wasm，共享渲染器和中文字体。
-- [tests](tests/) 包含真实打包 Worker 的本地联机测试、迁移页双窗口测试和两个方向的浏览器缓存测试。后者使用压缩响应，统计服务端收到的渲染器与字体请求次数。
+- [tests](tests/) 包含真实打包 Worker 的本地联机测试、迁移页双窗口测试和两个方向的浏览器缓存测试。浏览器测试使用压缩响应，覆盖两款游戏直接互切和从冷缓存门户分别进入两款游戏，统计渲染器与字体的实际下载次数。
 
 默认构建会将公共文件放入 `deploy/assets/public`，公共地址默认为 `https://assets.samedream.app`，可通过 `SHARED_ASSETS_ORIGIN` 改变。切换资源域名后需重建游戏。用 `npm run build:dream -- --standalone` 或 `npm run build:nana -- --standalone` 可生成包含本地渲染器和字体的独立包。跨游戏缓存测试针对默认共享模式。
+
+### 门户预加载
+
+正常联网时，首次到访门户会在后台下载约 3.5 MiB 的共享文件。门户只填充浏览器缓存，不启动 Compose。页面隐藏时等到可见再开始，浏览器报告省流量模式、3G 或更慢连接、离线状态时跳过。旧邀请和关卡链接优先转发。预加载失败或玩家立即选中游戏时，游戏仍按自身流程加载，不会等待门户下载完成。
+
+完整的共享构建先确认两个游戏的 Skiko 哈希相同，再更新 [platform/skiko.sha256](platform/skiko.sha256)。升级渲染器时请随代码一并提交新的哈希。仅构建门户时，打包工具使用该哈希和当前字体的 SHA-256 生成两个完整 URL，无需构建游戏或额外请求清单。上线前确认两个 URL 与游戏实际引用一致。`--standalone` 不启用门户预加载。
 
 ### 更新中文字体
 

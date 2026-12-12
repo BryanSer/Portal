@@ -15,6 +15,7 @@ DEPLOY = ROOT / "deploy"
 PORTAL = ROOT / "apps/portal"
 FONTS = ROOT / "platform/fonts"
 SHARED = DEPLOY / "assets/public"
+SKIKO_LOCK = ROOT / "platform/skiko.sha256"
 ENTRIES = {"nana": "nanaWeb.js", "dream": "samedreamWeb.js"}
 DEFAULT_ORIGIN = "https://assets.samedream.app"
 
@@ -30,7 +31,20 @@ def replace_dir(source, target):
     source.rename(target)
 
 
-def portal():
+def portal_assets(origin, skiko_hash):
+    if not origin:
+        return []
+    # A portal-only build needs no Gradle outputs, even in a clean checkout.
+    # Only advance the pin when the two packaged games agreed on the runtime.
+    runtime = skiko_hash or SKIKO_LOCK.read_text().strip()
+    if not re.fullmatch(r"[0-9a-f]{64}", runtime):
+        raise ValueError("Invalid Skiko digest. Refresh with npm run build.")
+    if skiko_hash and (not SKIKO_LOCK.exists() or SKIKO_LOCK.read_text().strip() != runtime):
+        SKIKO_LOCK.write_text(runtime + "\n")
+    return [f"{origin}/skiko/{runtime}.wasm", f"{origin}/fonts/{digest(FONTS / 'zh.ttf')}.ttf"]
+
+
+def portal(origin, skiko_hash=None):
     target = DEPLOY / "portal"
     with tempfile.TemporaryDirectory(dir=target) as work:
         public = Path(work) / "public"
@@ -40,8 +54,10 @@ def portal():
         shutil.copyfile(target / "_headers", public / "_headers")
         index = public / "index.html"
         html = index.read_text()
-        if "<!-- MIGRATION_NOTICE -->" not in html:
-            raise ValueError("Missing portal migration entry")
+        marker = "/* SHARED_ASSETS */ []"
+        if "<!-- MIGRATION_NOTICE -->" not in html or html.count(marker) != 1:
+            raise ValueError("Missing portal template marker")
+        html = html.replace(marker, json.dumps(portal_assets(origin, skiko_hash)))
         html = html.replace("<!-- MIGRATION_NOTICE -->", """<link rel="stylesheet" href="/migrate/notice.css">
   <script defer src="/migrate/migration-core.js"></script>
   <script defer src="/migrate/notice.js"></script>""")
@@ -141,8 +157,6 @@ def main():
     if origin and (parsed.scheme not in ("https", "http") or not parsed.hostname or parsed.username
                    or parsed.path or parsed.query or parsed.fragment or re.search(r'[^\w.\-:/\[\]]', origin)):
         parser.error("SHARED_ASSETS_ORIGIN must be a plain HTTP(S) origin")
-    if args.target in ("portal", "all"):
-        portal()
     games = [game for game in ENTRIES if args.target in ("all", game)]
     if games and not args.skip_gradle:
         build_games(args.target, origin, args.offline)
@@ -151,6 +165,8 @@ def main():
         hashes.update(package_game(game, origin))
     if len(hashes) > 1:
         raise ValueError("Games use different Skiko runtimes")
+    if args.target in ("portal", "all"):
+        portal(origin, next(iter(hashes), None))
 
 
 if __name__ == "__main__":
