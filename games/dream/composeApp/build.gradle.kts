@@ -69,6 +69,7 @@ kotlin {
         commonMain {
             kotlin.srcDir(generatedConfigDir)
             dependencies {
+                implementation(projects.platform.browser)
                 implementation(projects.platform.networking)
                 implementation(projects.games.dream.sharedCore)
                 implementation(projects.games.dream.sharedProtocol)
@@ -86,7 +87,6 @@ kotlin {
             }
         }
         wasmJsMain.dependencies {
-            implementation(projects.platform.browser)
             implementation(libs.kotlinx.browser)
             implementation(libs.ktor.client.js)
         }

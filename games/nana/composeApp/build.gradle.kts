@@ -35,6 +35,7 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
+            implementation(projects.platform.browser)
             implementation(projects.platform.networking)
             implementation(projects.games.nana.sharedCore)
             implementation(projects.games.nana.sharedProtocol)
@@ -51,7 +52,6 @@ kotlin {
             implementation(libs.ktor.serialization.kotlinx.json)
         }
         wasmJsMain.dependencies {
-            implementation(projects.platform.browser)
             implementation(libs.kotlinx.browser)
             implementation(libs.ktor.client.js)
         }

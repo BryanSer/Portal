@@ -371,6 +371,8 @@ async function checkPortal(game, origins) {
   const start = requests.length;
   const { context, page } = await testPage(origins);
   try {
+    const viewport = game === 'nana' ? { width: 390, height: 844 } : { width: 1280, height: 900 };
+    await page.setViewportSize(viewport);
     console.log(`Loading portal before ${game} with a cold browser cache`);
     await page.goto(origins.portal + '/', { waitUntil: 'domcontentloaded', timeout });
     await page.waitForFunction((urls) => {
@@ -399,7 +401,34 @@ async function checkPortal(game, origins) {
     await Promise.all([...serverTasks]);
     assertDownloadedOnce(start, order);
     assert.equal(failures.length, 0, failures.join('\n'));
-    console.log(`PASS portal → ${game}: both shared resources came from the warmed browser cache`);
+
+    phase = `${order.join(' → ')} / return to portal (${viewport.width}px)`;
+    // Playwright CSS locators traverse open shadow roots used by Compose WebElementView.
+    // A document.querySelector() lookup would miss links inside those roots.
+    const portalReturn = page.locator('a.portal-return');
+    await portalReturn.waitFor({ state: 'visible', timeout });
+    assert.equal(await portalReturn.count(), 1, `${game} must render one return-to-portal link`);
+    assert.equal((await portalReturn.innerText()).trim(), '返回门户');
+    assert.equal(await portalReturn.evaluate(node => node.href), origins.portal + '/',
+      `${game} return link must point to the local test portal`);
+    const bounds = await portalReturn.boundingBox();
+    assert.ok(bounds && bounds.width > 0 && bounds.height > 0 && bounds.x >= 0 && bounds.y >= 0 &&
+      bounds.x + bounds.width <= viewport.width && bounds.y + bounds.height <= viewport.height,
+    `${game} return link must fit inside the ${viewport.width}px viewport`);
+    const pageCount = context.pages().length;
+    await Promise.all([
+      page.waitForURL(origins.portal + '/', { waitUntil: 'domcontentloaded', timeout }),
+      portalReturn.click(),
+    ]);
+    assert.equal(context.pages().length, pageCount, 'Returning to the portal must use the same tab');
+    for (const target of ['dream', 'nana']) {
+      await page.locator(`a.game[href="${origins[target]}/"]`).waitFor({ state: 'visible', timeout });
+    }
+    await page.waitForLoadState('networkidle', { timeout: Math.min(timeout, 30000) });
+    await Promise.all([...serverTasks]);
+    assertDownloadedOnce(start, [...order, 'portal']);
+    assert.equal(failures.length, 0, failures.join('\n'));
+    console.log(`PASS portal → ${game} → portal at ${viewport.width}px: return link works in the same tab and shared resources stayed cached`);
   } finally {
     await context.close();
   }

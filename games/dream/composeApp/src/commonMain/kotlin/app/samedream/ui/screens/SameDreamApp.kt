@@ -62,6 +62,7 @@ import app.samedream.ui.theme.E3Colors
 import app.samedream.ui.theme.SameDreamTheme
 import app.samedream.ui.tutorial.TutorialCoachBanner
 import app.samedream.ui.tutorial.TutorialLobbyBanner
+import app.samedream.platform.web.PortalHeader
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.imageResource
 
@@ -386,13 +387,15 @@ private fun LobbyScreen(
                 .padding(horizontal = if (isWide) 24.dp else 14.dp, vertical = if (isWide) 24.dp else 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text(
-                text = "同梦 · Same Dream",
-                fontSize = if (isWide) 32.sp else 24.sp,
-                fontWeight = FontWeight.ExtraBold,
-                color = E3Colors.InkBrown,
-                textAlign = TextAlign.Center,
-            )
+            PortalHeader(Modifier.widthIn(max = 1040.dp)) {
+                Text(
+                    text = "同梦 · Same Dream",
+                    fontSize = if (isWide) 32.sp else 24.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = E3Colors.InkBrown,
+                    textAlign = TextAlign.Center,
+                )
+            }
             Spacer(Modifier.height(4.dp))
             Text(
                 text = "奶油粉彩像素风 · 免注册在线协作装修推理 · 支持自由创作与社区关卡广场",

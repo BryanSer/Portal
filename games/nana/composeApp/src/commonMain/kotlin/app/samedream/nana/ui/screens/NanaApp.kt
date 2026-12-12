@@ -32,6 +32,7 @@ import app.samedream.nana.ui.session.NanaSessionController
 import app.samedream.nana.ui.theme.NanaButtonStyles
 import app.samedream.nana.ui.theme.NanaColors
 import app.samedream.nana.ui.theme.NanaTheme
+import app.samedream.platform.web.PortalHeader
 
 @Composable
 fun NanaApp(
@@ -157,35 +158,37 @@ private fun HomeLobbyScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(if (isMobile) 12.dp else 18.dp),
             ) {
-                // Hero fan of 2 - 7 - 5 cards
-                Box(
-                    modifier = Modifier.height(if (isMobile) 100.dp else 126.dp).fillMaxWidth(),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    val sideW = if (isMobile) 60.dp else 74.dp
-                    val sideH = if (isMobile) 84.dp else 104.dp
-                    val midW = if (isMobile) 66.dp else 82.dp
-                    val midH = if (isMobile) 92.dp else 114.dp
-                    val offsetX = if (isMobile) 50.dp else 62.dp
-                    NanaFaceUpCard(
-                        value = 2,
-                        width = sideW,
-                        height = sideH,
-                        modifier = Modifier.offset(x = -offsetX, y = 6.dp).rotate(-11f),
-                    )
-                    NanaFaceUpCard(
-                        value = 5,
-                        width = sideW,
-                        height = sideH,
-                        modifier = Modifier.offset(x = offsetX, y = 6.dp).rotate(11f),
-                    )
-                    NanaFaceUpCard(
-                        value = 7,
-                        width = midW,
-                        height = midH,
-                        highlight = CardHighlightState.TRIO_SUCCESS,
-                        modifier = Modifier.offset(y = (-4).dp),
-                    )
+                PortalHeader(showLink = !isOverlayOpen) {
+                    // Hero fan of 2 - 7 - 5 cards
+                    Box(
+                        modifier = Modifier.height(if (isMobile) 100.dp else 126.dp).fillMaxWidth(),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        val sideW = if (isMobile) 60.dp else 74.dp
+                        val sideH = if (isMobile) 84.dp else 104.dp
+                        val midW = if (isMobile) 66.dp else 82.dp
+                        val midH = if (isMobile) 92.dp else 114.dp
+                        val offsetX = if (isMobile) 50.dp else 62.dp
+                        NanaFaceUpCard(
+                            value = 2,
+                            width = sideW,
+                            height = sideH,
+                            modifier = Modifier.offset(x = -offsetX, y = 6.dp).rotate(-11f),
+                        )
+                        NanaFaceUpCard(
+                            value = 5,
+                            width = sideW,
+                            height = sideH,
+                            modifier = Modifier.offset(x = offsetX, y = 6.dp).rotate(11f),
+                        )
+                        NanaFaceUpCard(
+                            value = 7,
+                            width = midW,
+                            height = midH,
+                            highlight = CardHighlightState.TRIO_SUCCESS,
+                            modifier = Modifier.offset(y = (-4).dp),
+                        )
+                    }
                 }
 
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
