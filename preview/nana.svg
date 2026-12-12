@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 250" width="500" height="250">
+  <defs>
+    <pattern id="dots" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".85" fill="#286548" opacity=".17"/></pattern>
+    <path id="glint" d="M0-13Q1-1 10 0Q1 1 0 13Q-1 1-10 0Q-1-1 0-13" stroke-linejoin="round"/>
+    <path id="petal" d="M0-2Q-22-31-8-38Q2-44 7-32Q11-19 0-2" fill="#397762" stroke="#234d3a" stroke-width="1.5"/>
+    <g id="twig" stroke-linecap="round" stroke="#234d3a" stroke-width="1.8" fill="none">
+      <path d="M1 18 0-65"/>
+      <use href="#petal" transform="translate(0 -53) scale(.75)"/>
+      <use href="#petal" transform="translate(0 -31) rotate(-44) scale(.8)"/>
+      <use href="#petal" transform="translate(0 -20) rotate(47)"/>
+      <use href="#petal" transform="translate(0 -2) rotate(-58)"/>
+      <use href="#petal" transform="translate(0 6) rotate(69) scale(.8)"/>
+    </g>
+    <g id="card" stroke="#423829" stroke-width="2.2">
+      <rect x="-57" y="-79" width="114" height="162" rx="13" fill="#decba5"/>
+      <rect x="-57" y="-84" width="114" height="162" rx="13" fill="#fffbed"/>
+      <rect x="-50" y="-77" width="100" height="148" rx="9" stroke="currentColor" stroke-width="1.5" fill="none"/>
+    </g>
+    <g id="chip" stroke="#433a29" stroke-linejoin="round">
+      <rect x="-20" y="-13" width="40" height="31" rx="14" fill="#cb7924" stroke-width="2"/>
+      <ellipse rx="20" ry="16" cy="-3" fill="#f6ba46" stroke-width="2"/>
+      <ellipse rx="14" ry="11" cy="-3" fill="#fbd776" stroke="#b87626" stroke-width="1.5"/>
+      <use href="#glint" transform="translate(0 -3) scale(.65 .6)" fill="#db8d2e" stroke="none"/>
+    </g>
+  </defs>
+  <path fill="#c5e2cc" d="M0 0h500v250H0z"/>
+  <circle cx="249" cy="212" r="202" fill="#d9edcf"/>
+  <path fill="url(#dots)" d="M0 0h500v250H0z"/>
+  <ellipse cx="249" cy="212" rx="174" ry="15" fill="#538462" opacity=".23"/>
+  <use href="#twig" transform="translate(139 184) rotate(-54) scale(1.22)"/>
+  <use href="#twig" transform="translate(368 172) rotate(44) scale(1.15)"/>
+  <g fill="#fffbe4" stroke="#305641" stroke-width="1.4">
+    <use href="#glint" x="68" y="67"/><use href="#glint" x="418" y="80"/>
+    <use href="#glint" transform="translate(91 88) scale(.5)"/><use href="#glint" transform="translate(450 61) scale(.55)"/>
+    <use href="#glint" transform="translate(178 26) scale(.58)"/><use href="#glint" transform="translate(322 25) scale(.6)"/>
+  </g>
+  <g transform="translate(169 137) rotate(-23)" color="#ca5036">
+    <use href="#card"/>
+    <path d="M-45-47Q-26-54-19-27L-37 21Q-49 8-45-47" fill="#fce3d1"/>
+    <text x="-42" y="-51" font-family="Georgia,serif" font-size="25" font-weight="bold" fill="currentColor">2</text>
+    <text x="0" y="26" text-anchor="middle" font-family="Georgia,serif" font-size="94" font-weight="bold" fill="currentColor">2</text>
+    <g fill="currentColor"><circle cx="-9" cy="51" r="7"/><circle cx="9" cy="51" r="7"/></g>
+    <path d="M-9 48Q-5 33 4 34L9 49" fill="none" stroke="#327359" stroke-width="2.5"/>
+  </g>
+  <g transform="translate(331 137) rotate(23)" color="#8062ac">
+    <use href="#card"/>
+    <path d="M43 -30Q12-50-10-21L7 23Q50 15 43-30" fill="#eae1f1"/>
+    <text x="27" y="-51" font-family="Georgia,serif" font-size="25" font-weight="bold" fill="currentColor">5</text>
+    <text x="0" y="26" text-anchor="middle" font-family="Georgia,serif" font-size="94" font-weight="bold" fill="currentColor">5</text>
+    <g fill="currentColor"><circle cx="0" cy="42" r="5"/><circle cx="-7" cy="48" r="5"/><circle cx="7" cy="48" r="5"/><circle cx="-4" cy="55" r="5"/><circle cx="4" cy="55" r="5"/></g>
+    <circle cy="49" r="4" fill="#ffdc81"/>
+  </g>
+  <g transform="translate(250 113)" color="#c98622">
+    <rect x="-62" y="-81" width="124" height="173" rx="15" fill="#49332c" opacity=".16" transform="translate(1 5)"/>
+    <g transform="scale(1.08)">
+      <use href="#card"/>
+      <rect x="-47" y="-74" width="94" height="142" rx="8" fill="#fff2c6"/>
+    </g>
+    <g font-family="Georgia,serif" font-weight="bold" fill="#74461e">
+      <text x="-46" y="-55" font-size="25">7</text>
+      <text x="-46" y="-50" font-size="25" transform="rotate(180)">7</text>
+    </g>
+    <path d="M0-51 14-27 43-22 23-2 28 29 0 15-28 29-23-2-43-22-14-27Z" fill="#f9d276"/>
+    <text y="27" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="108" fill="#b9680f" stroke="#7e4517" stroke-width="1.3">7</text>
+    <path d="m-18 43 10 6 8-12 8 12 10-6-4 15h-28Zm4 19h28" fill="#f3b233" stroke="#8c5418" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8"/>
+  </g>
+  <use href="#chip" transform="translate(99 198) rotate(-12)"/>
+  <use href="#chip" transform="translate(393 195) rotate(9) scale(.9)"/>
+  <use href="#chip" transform="translate(388 185) rotate(9) scale(.9)"/>
+  <g fill="#fffbe4"><use href="#glint" x="122" y="142"/><use href="#glint" x="348" y="172"/></g>
+  <g fill="#327059"><circle cx="36" cy="161" r="3.5"/><circle cx="456" cy="175" r="4"/><circle cx="393" cy="46" r="3"/><circle cx="121" cy="36" r="3"/></g>
+</svg>

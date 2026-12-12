@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf6ec">
+  <meta name="description" content="同梦桌游室，和朋友一起联机玩同梦和 Nana 七巧记忆。免注册，也可单人体验。">
+  <title>同梦桌游室 · Same Dream</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect x='2' y='2' width='32' height='32' rx='9' fill='%23c24b38'/%3E%3Cpath d='M7 16 18 6 29 16V28H7Z' fill='%23fff8df'/%3E%3Ccircle cx='18' cy='20' r='4' fill='%23c24b38'/%3E%3C/svg%3E">
+  <script>
+    // 本地预览使用仓库公布的地址。根域接入前需要先启用新子域。
+    const onPortal = location.hostname === 'samedream.app'
+    const dreamHome = onPortal ? 'https://dream.samedream.app/' : 'https://samedream.app/'
+    function forwardLegacyLink() {
+      if (onPortal && /^#\/(?:join\/|level\/|import\?d=)/.test(location.hash)) {
+        location.replace(dreamHome + location.search + location.hash)
+      }
+    }
+    forwardLegacyLink()
+    window.addEventListener('hashchange', forwardLegacyLink)
+  </script>
+  <style>
+    :root{color-scheme:light;--ink:#322d27;--soft:#716655;--paper:#faf6ec}
+    *{box-sizing:border-box}
+    body{margin:0;background-color:var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+    .wrap{width:min(1024px,90%);margin:0 auto}
+    header,.brand,.top-note,.start,.players,.meta,footer{display:flex;align-items:center}
+    header{height:84px;justify-content:space-between;border-bottom:1px solid #dcd4c4}
+    .brand{gap:10px;font-size:20px;font-weight:800;letter-spacing:.04em}
+    .brand small{display:block;font-size:9px;letter-spacing:.21em;margin-top:1px}
+    .top-note,footer{color:var(--soft);font-size:14px;gap:8px}
+    h1{font-family:"Songti SC","Noto Serif CJK SC","STSong",serif;letter-spacing:.045em;font-size:clamp(38px,4.1vw,58px);text-align:center;margin:clamp(32px,6vh,76px) auto clamp(36px,6vh,70px);line-height:1.2}
+    h1 span{position:relative;display:inline-block}
+    h1 svg{position:absolute;bottom:-12px;left:1%;width:91%;height:14px}
+    .games{display:grid;grid-template-columns:1fr 1fr;gap:clamp(16px,2.6vw,32px)}
+    .game{--accent:#b4442e;--tint:#fae8d7;display:flex;flex-direction:column;text-decoration:none;color:inherit;background:#fffdf7;border:1.5px solid #493c2e;border-radius:23px;overflow:hidden;box-shadow:0 5px #44392f;transition:transform .17s,box-shadow .17s}
+    .nana{--accent:#20634f;--tint:#dfeee1}
+    .art{width:100%;height:auto;display:block;border-bottom:1.5px solid #493c2e;background:var(--tint)}
+    .body{display:flex;flex-direction:column;flex:1;padding:clamp(20px,2vw,28px) clamp(21px,2.4vw,32px) 26px}
+    .meta{justify-content:space-between;gap:10px}
+    .kind{color:var(--accent);font-size:13px;font-weight:650;letter-spacing:.09em}
+    .players{font-size:14px;gap:6px;font-weight:550}
+    h2{font-size:clamp(26px,2.35vw,34px);line-height:1.35;margin:9px 0 6px;letter-spacing:.015em}
+    h2 small{font:italic 19px/1.4 Georgia,serif;letter-spacing:.02em;color:var(--soft);margin-left:.55em}
+    p{margin:0 0 22px;color:#615748;font-size:16px;line-height:1.8}
+    .start{margin-top:auto;justify-content:space-between;color:white;border-radius:13px;padding:0 20px;height:49px;font-size:16px;font-weight:650;letter-spacing:.05em;background:var(--accent)}
+    .start svg{transition:transform .17s}
+    a:focus-visible{outline:4px solid #2869ad;outline-offset:6px}
+    @media(hover:hover){.game:hover{transform:translateY(-4px);box-shadow:0 9px #44392f}.game:hover .start svg{transform:translateX(5px)}}
+    .game:active{transform:translateY(3px);box-shadow:0 2px #44392f}
+    footer{justify-content:center;margin:37px 0;padding-bottom:8px;line-height:1.8;text-align:center}
+    @media(max-width:760px){
+      .wrap{width:min(91%,486px)}header{height:68px}.brand{font-size:17px;gap:7px}.brand svg{width:35px}.brand small{font-size:8px}
+      .top-note{font-size:12px}.top-note svg{display:none}
+      h1{margin:31px auto 36px;font-size:36px}.games{grid-template-columns:1fr;gap:26px}
+      .game{border-radius:20px}.body{padding:17px 20px 20px}h2{margin:6px 0 4px}h2 small{font-size:16px}p{font-size:15px;line-height:1.65;margin-bottom:16px}.start{height:45px}
+      footer{font-size:13px;margin:28px 0}.players{font-size:13px}
+    }
+    @media(prefers-reduced-motion:reduce){.game,.start svg{transition:none}}
+  </style>
+</head>
+<body>
+  <svg aria-hidden="true" width="0" height="0" style="position:absolute">
+    <symbol id="players" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none">
+      <circle cx="9" cy="8" r="3.6"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0m.2-15.4a3.5 3.5 0 0 1 0 6.8m1.6 2.2q4.1 1.6 4.1 6.4"/>
+    </symbol>
+    <symbol id="arrow" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+      <path d="M3 12h17m-7-7 7 7-7 7"/>
+    </symbol>
+  </svg>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <svg width="42" height="42" viewBox="0 0 48 48" fill="#fff7d9" aria-hidden="true">
+          <g transform="rotate(-10 24 24)">
+            <rect x="5" y="6" width="38" height="38" rx="10" fill="#403327"/>
+            <rect x="5" y="3" width="38" height="38" rx="10" fill="#d15e42" stroke="#403327" stroke-width="2"/>
+            <path d="M11 21 24 10l13 11h-3v12H14V21Z"/>
+            <g fill="#c95236"><circle cx="19" cy="22" r="2.3"/><circle cx="29" cy="22" r="2.3"/><circle cx="24" cy="28" r="2.3"/></g>
+          </g>
+        </svg>
+        <span>同梦桌游室<small>SAME DREAM</small></span>
+      </div>
+      <div class="top-note"><svg width="20" height="20" aria-hidden="true"><use href="#players"/></svg>免注册 · 在线联机</div>
+    </header>
+    <main>
+      <h1><span>今天玩什么？<svg viewBox="0 0 270 14" preserveAspectRatio="none" aria-hidden="true"><path d="M3 11Q93 -3 266 6Q202 5 162 11" fill="none" stroke="#e3a73f" stroke-width="4" stroke-linecap="round"/></svg></span></h1>
+      <div class="games">
+        <a class="game" id="dream" href="https://samedream.app/" aria-label="进入同梦，2 至 4 人协作推理">
+          <img class="art" src="dream.svg" alt="" width="500" height="250">
+          <div class="body">
+            <div class="meta">
+              <span class="kind">协作推理</span>
+              <span class="players"><svg width="19" height="19" aria-hidden="true"><use href="#players"/></svg>2–4 人</span>
+            </div>
+            <h2>同梦<small lang="en">Same Dream</small></h2>
+            <p>每位室友都有自己的秘密心愿。看懂彼此的表情，一起把小屋布置成大家都喜欢的样子。</p>
+            <span class="start">进入同梦<svg width="23" height="23" aria-hidden="true"><use href="#arrow"/></svg></span>
+          </div>
+        </a>
+        <a class="game nana" href="https://nana.samedream.app/" aria-label="进入 Nana 七巧记忆，2 至 6 人记忆卡牌">
+          <img class="art" src="nana.svg" alt="" width="500" height="250">
+          <div class="body">
+            <div class="meta">
+              <span class="kind">记忆卡牌</span>
+              <span class="players"><svg width="19" height="19" aria-hidden="true"><use href="#players"/></svg>2–6 人</span>
+            </div>
+            <h2>Nana · 七巧记忆</h2>
+            <p>记住翻过的数字，从桌面和朋友的手牌中找出三张相同的牌。谁能先集齐三个 7？</p>
+            <span class="start">进入 Nana<svg width="23" height="23" aria-hidden="true"><use href="#arrow"/></svg></span>
+          </div>
+        </a>
+      </div>
+    </main>
+    <footer>一个人也能玩，试试同梦的教学关或 Nana 的 AI 对局。</footer>
+  </div>
+  <script>document.getElementById('dream').href = dreamHome</script>
+</body>
+</html>
