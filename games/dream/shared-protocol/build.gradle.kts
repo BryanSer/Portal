@@ -14,7 +14,7 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            api(projects.sharedCore)
+            api(projects.games.dream.sharedCore)
             implementation(libs.kotlinx.serialization.json)
         }
     }

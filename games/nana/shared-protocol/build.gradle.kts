@@ -14,7 +14,7 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            api(projects.sharedCore)
+            api(projects.games.nana.sharedCore)
             implementation(libs.kotlinx.serialization.json)
         }
     }

@@ -10,7 +10,7 @@
     "build:nana": "python3 tools/build.py nana",
     "build:dream": "python3 tools/build.py dream",
     "bundle": "python3 tools/bundle_workers.py",
-    "test": "node --test tests/*.test.cjs",
+    "test": "python3 tests/build_test.py && node --test tests/*.test.cjs",
     "test:smoke": "node tests/smoke.cjs",
     "start": "node tools/preview.cjs",
     "test:portal": "node tests/portal.cjs",

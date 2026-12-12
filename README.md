@@ -8,7 +8,7 @@
 
 ## 在本机运行
 
-使用 JDK 17+、Node.js 22.18+、npm 和 Python 3.9+。浏览器测试默认使用本地 Google Chrome，也可通过 `SMOKE_CHROME_PATH` 指定 Chromium 可执行文件。两款游戏各自保留 Gradle Wrapper。初次构建需要下载依赖。
+使用 JDK 17+、Node.js 22.18+、npm 和 Python 3.9+。浏览器测试默认使用本地 Google Chrome，也可通过 `SMOKE_CHROME_PATH` 指定 Chromium 可执行文件。整个仓库使用根目录的一份 Gradle Wrapper、`settings.gradle.kts` 和 `kotlin-js-store/yarn.lock`，Gradle 根项目名为 `portal`。以下命令均在仓库根目录运行，初次构建需要下载依赖。
 
 ```sh
 npm ci
@@ -19,23 +19,40 @@ npm start
 
 打开 [本地桌游室](http://127.0.0.1:4173/)。同梦和 Nana 分别使用 4174、4175 端口。可用 `PORT=5000 npm start` 一并更改三个端口。预览只监听回环地址，使用本机 Worker 和临时 SQLite 数据。结束进程后临时房间、统计和社区内容会清除，浏览器内的本地草稿会保留。仅打开 [HTML 文件](apps/portal/index.html) 时，游戏卡片使用原项目公开地址。
 
-构建和验证均不会发布线上服务。
+`npm run build` 只调用一次根 Gradle，构建两款游戏并运行各自测试，然后由 Python 打包资源。构建和验证均不会发布线上服务。
 
 | 命令 | 作用 |
 | --- | --- |
 | `npm run build:portal` | 单独生成门户，包含旧链接和本机进度迁移入口 |
 | `npm run build:nana` 或 `npm run build:dream` | 运行所选游戏的 JVM 测试，编译规则引擎和 Wasm 客户端，打包资源 |
+| `./gradlew :check` | 只运行根项目汇总的 JVM 规则与服务端测试 |
+| `./gradlew check` | 同时运行子项目的检查，包括 JS 和 Wasm 浏览器规则测试 |
+| `./gradlew :build` | 从根项目构建两款游戏的 Web 客户端和 Worker 引擎，运行对应的 JVM 测试 |
+| `./gradlew :games:dream:build` | 单独运行同梦测试并生成游戏产物，Nana 对应 `:games:nana:build` |
 | `npm run build -- --offline` | 在 Gradle 和 Yarn 本地缓存完整时离线构建 |
 | `npm run bundle` | 用锁定版本的 Wrangler 在本地生成四份 Worker 构建产物 |
 | `npm run verify` | 构建与打包完成后，运行迁移、Worker、门户和浏览器缓存测试 |
-| `npm test` | 单独运行无需浏览器的 Node 测试 |
+| `npm test` | 运行构建入口、迁移逻辑、公共模块与门户路由测试，无需浏览器 |
 
 ## 目录与共享方式
 
+用 IDE 打开仓库根目录即可导入整个 Gradle 工程。执行 `./gradlew projects` 查看模块树。要修改游戏玩法，一般只需进入对应的 `shared-core`。两个客户端通过 Gradle 项目依赖使用公共代码，全量构建时每个公共模块只需编译一次。单游戏任务会生成整个 Kotlin/JS 工作区的包清单，只编译选中的游戏及其依赖。
+
+```text
+portal
+├── games
+│   ├── dream     ── composeApp · shared-core · shared-protocol · server
+│   └── nana      ── composeApp · shared-core · shared-protocol · server
+└── platform
+    ├── browser       浏览器能力
+    └── networking    联机连接与心跳
+```
+
 - [apps/portal](apps/portal/) 使用静态 HTML、系统字体和 SVG。选定游戏之后才请求对应的 WebAssembly。
-- [games/dream](games/dream/) 和 [games/nana](games/nana/) 各自维护 `composeApp`、`shared-core`、`shared-protocol`、`server` 和 Worker。规则、AI、对局消息和数据库分别演进。
-- [platform](platform/) 提供浏览器操作、WebSocket 帧接收与心跳、Worker 房间码和响应工具，以及共用中文字库。
-- [gradle/libs.versions.toml](gradle/libs.versions.toml) 统一 Kotlin 2.1.21、Compose Multiplatform 1.9.3 和 Ktor 3.1.2。两个独立 Gradle 工程引用这份版本清单和同一份平台源码。
+- [games/dream](games/dream/) 和 [games/nana](games/nana/) 各自维护 `composeApp`、`shared-core`、`shared-protocol`、`server` 和 Worker。Gradle 模块路径分别为 `:games:dream:<模块>` 和 `:games:nana:<模块>`。规则、AI、对局消息和数据库分别演进。
+- [platform](platform/) 中的 `:platform:browser` 和 `:platform:networking` 是两款游戏直接依赖的 KMP 模块，提供浏览器操作、WebSocket 帧接收与心跳。该目录还包含 Worker 房间码和响应工具，以及共用中文字库。
+- [gradle/game.gradle.kts](gradle/game.gradle.kts) 为每个游戏定义相同的构建流程。游戏的 `assemble` 生成客户端和 JS 引擎，`check` 运行 JVM 测试，`build` 汇总两者。
+- [gradle/libs.versions.toml](gradle/libs.versions.toml) 统一 Kotlin 2.1.21、Compose Multiplatform 1.9.3 和 Ktor 3.1.2。两款游戏及共享平台模块都由根 Gradle 多模块工程管理。
 - [Webpack 规则](tooling/webpack/shared-assets.js)在打包时生成 Skiko 的 SHA-256 路径。[构建工具](tools/build.py)核对 JS 中的 URL、生成 preload 和缓存头，并校验两个游戏的 Skiko 一致。两款游戏分别发布应用 Wasm，共享渲染器和中文字体。
 - [tests](tests/) 包含真实打包 Worker 的本地联机测试、迁移页双窗口测试和两个方向的浏览器缓存测试。后者使用压缩响应，统计服务端收到的渲染器与字体请求次数。
 
@@ -62,7 +79,7 @@ python3 tools/build_union_font.py /path/to/NotoSansSC-VF.ttf
 | `nana.samedream.app` | 原 Nana Worker | [games/nana/deploy/cloudflare-web](games/nana/deploy/cloudflare-web/) |
 | `assets.samedream.app` | 可长期缓存的公开 Wasm 和字体 | [deploy/assets](deploy/assets/) |
 
-上线时先发布公共文件并检查 MIME、跨域、压缩和长缓存。保留历史哈希文件供旧页面使用，尤其要注意全新工作区默认只有当前版本。再将同梦新旧域名同时绑定原 Worker，验证跨域建房加入、关卡目录及本机迁移。最后接入根域 Route。域名与 Cloudflare 兼容日期等配置见各自的 `cloudflare.config.ts`。同梦显式设置的 `CLOUDFLARE_DOMAIN` 或 `local.properties` 会覆盖仓库默认域名。
+上线时先发布公共文件并检查 MIME、跨域、压缩和长缓存。保留历史哈希文件供旧页面使用，尤其要注意全新工作区默认只有当前版本。再将同梦新旧域名同时绑定原 Worker，验证跨域建房加入、关卡目录及本机迁移。最后接入根域 Route。域名与 Cloudflare 兼容日期等配置见各自的 `cloudflare.config.ts`。同梦显式设置的 `CLOUDFLARE_DOMAIN` 或 `games/dream/local.properties` 会覆盖仓库默认域名。
 
 根域只提供门户和迁移相关文件。旧 `/api/*`、`/ws/*`、`/agent` 及其他游戏资源由原 Worker 继续处理。旧 `#/join/`、`#/level/`、`#/import?d=` 链接在门户前端转到同梦。详见[本机进度迁移](apps/portal/migrate/README.md)。撤回门户 Route 即可恢复同梦根域入口，既有 Worker 与存储保持不变。
 

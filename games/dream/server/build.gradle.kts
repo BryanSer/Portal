@@ -10,7 +10,7 @@ application {
     mainClass.set("app.samedream.server.ApplicationKt")
 }
 
-val localProps = rootProject.extra["localProperties"] as Properties
+val localProps = parent!!.extra["localProperties"] as Properties
 
 tasks.named<JavaExec>("run") {
     val port = localProps.getProperty("samedream.server.port")?.trim()
@@ -28,8 +28,8 @@ tasks.named<JavaExec>("run") {
 }
 
 dependencies {
-    implementation(projects.sharedCore)
-    implementation(projects.sharedProtocol)
+    implementation(projects.games.dream.sharedCore)
+    implementation(projects.games.dream.sharedProtocol)
     implementation(libs.ktor.server.core)
     implementation(libs.ktor.server.netty)
     implementation(libs.ktor.server.websockets)

@@ -12,6 +12,7 @@ kotlin {
         browser()
     }
     js(IR) {
+        outputModuleName.set("nana-shared-core")
         browser()
         useEsModules()
         binaries.library()

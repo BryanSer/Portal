@@ -9,8 +9,8 @@ application {
 }
 
 dependencies {
-    implementation(projects.sharedCore)
-    implementation(projects.sharedProtocol)
+    implementation(projects.games.nana.sharedCore)
+    implementation(projects.games.nana.sharedProtocol)
     implementation(libs.ktor.server.core)
     implementation(libs.ktor.server.netty)
     implementation(libs.ktor.server.websockets)

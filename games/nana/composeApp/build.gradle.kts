@@ -8,19 +8,23 @@ plugins {
     alias(libs.plugins.compose.compiler)
 }
 
+compose.resources {
+    packageOfResClass = "nana.composeapp.generated.resources"
+}
+
 kotlin {
     @OptIn(ExperimentalWasmDsl::class)
     wasmJs {
         outputModuleName.set("nanaWeb")
         browser {
-            val rootDirPath = project.rootDir.path
+            val gameDirPath = project.projectDir.parentFile.path
             val projectDirPath = project.projectDir.path
             commonWebpackConfig {
-                configDirectory = rootProject.file("../../tooling/webpack")
+                configDirectory = rootProject.file("tooling/webpack")
                 outputFileName = "nanaWeb.js"
                 devServer = (devServer ?: KotlinWebpackConfig.DevServer()).apply {
                     static = (static ?: mutableListOf()).apply {
-                        add(rootDirPath)
+                        add(gameDirPath)
                         add(projectDirPath)
                     }
                 }
@@ -30,12 +34,10 @@ kotlin {
     }
 
     sourceSets {
-        commonMain {
-            kotlin.srcDir(rootProject.file("../../platform/networking/src/commonMain/kotlin"))
-        }
         commonMain.dependencies {
-            implementation(projects.sharedCore)
-            implementation(projects.sharedProtocol)
+            implementation(projects.platform.networking)
+            implementation(projects.games.nana.sharedCore)
+            implementation(projects.games.nana.sharedProtocol)
             implementation(compose.runtime)
             implementation(compose.foundation)
             implementation(compose.material3)
@@ -48,10 +50,9 @@ kotlin {
             implementation(libs.ktor.client.content.negotiation)
             implementation(libs.ktor.serialization.kotlinx.json)
         }
-        wasmJsMain {
-            kotlin.srcDir(rootProject.file("../../platform/browser/src/wasmJsMain/kotlin"))
-        }
         wasmJsMain.dependencies {
+            implementation(projects.platform.browser)
+            implementation(libs.kotlinx.browser)
             implementation(libs.ktor.client.js)
         }
     }
@@ -60,5 +61,5 @@ kotlin {
 // A different assets host must also invalidate the generated webpack bundle.
 tasks.withType<org.jetbrains.kotlin.gradle.targets.js.webpack.KotlinWebpack>().configureEach {
     inputs.property("sharedAssetsOrigin", providers.environmentVariable("SHARED_ASSETS_ORIGIN").orElse(""))
-    inputs.dir(rootProject.file("../../tooling/webpack"))
+    inputs.dir(rootProject.file("tooling/webpack"))
 }

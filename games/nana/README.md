@@ -120,6 +120,8 @@ flowchart TB
 
 ### 目录结构
 
+本目录位于 Portal 的单一 Gradle 多模块工程中。四个游戏模块的路径为 `:games:nana:shared-core`、`:games:nana:shared-protocol`、`:games:nana:composeApp` 和 `:games:nana:server`，共用根目录的 Wrapper、版本清单和 Yarn 锁文件。浏览器操作与网络连接分别依赖 `:platform:browser` 和 `:platform:networking` 两个 KMP 模块。
+
 ```text
 .
 ├── shared-core/                 # 纯 Kotlin 核心规则、状态机、零泄露投影、策略 AI 与 Kotlin/JS 桥接
@@ -132,40 +134,46 @@ flowchart TB
 
 ---
 
-## 四、本地开发、测试与部署
+## 四、本地开发、测试与构建
 
 ### 环境要求
 - JDK 17+（推荐 JDK 19+）
-- Node.js 22+（用于 Webpack 打包及 Cloudflare 部署）
-- Cloudflare CLI (`cf`)（部署至 Cloudflare Workers 时需要）
+- Node.js 22.18+（用于门户、Webpack 和 Worker 工具）
+
+以下开发与构建命令均在 Portal 仓库根目录运行。
 
 ### 运行单元测试与服务端集成测试
 
 ```bash
-./gradlew :shared-core:jvmTest :server:test
+./gradlew :games:nana:shared-core:jvmTest :games:nana:server:test
 ```
 
 ### 本地启动 Ktor JVM 服务端与 Compose Web 调试
 
 ```bash
 # 终端 1：启动本地 Ktor 服务端（默认端口 8080）
-./gradlew :server:run
+./gradlew :games:nana:server:run
 
 # 终端 2：启动 Compose WasmJS 开发服务器
-./gradlew :composeApp:wasmJsBrowserDevelopmentRun
+./gradlew :games:nana:composeApp:wasmJsBrowserDevelopmentRun
 ```
 
 ### 在 Portal 中构建
 
-本项目与另一款游戏共用仓库根目录的 Gradle 版本清单、Kotlin 平台源码、Webpack 规则和 Worker 工具。请保留完整仓库目录。在本游戏目录中运行以下命令可回到仓库根目录进行构建。
+保留完整仓库目录，在仓库根目录构建 Nana。单游戏任务会运行测试，生成规则引擎 JS 与 Wasm 客户端产物，npm 命令还会打包发布资源。
 
 ```sh
-cd ../..
 npm ci
 npm run build:nana
+
+# 只运行 Gradle 的单游戏构建与测试
+./gradlew :games:nana:build
+
+# 运行两款游戏的核心与服务端测试
+./gradlew :check
 ```
 
-需要同时运行门户与两款游戏时，按[仓库首页](../../README.md)的完整步骤执行。单独构建、打包和测试都不会自动部署。上文的 Agent Skill 安装命令仍使用[原始发布仓库](https://github.com/BryanSer/NaNa)，当前源码位于本目录的 `skills/` 下。
+需要同时构建两款游戏时使用 `npm run build`，它只调用一次根 Gradle，再由 Python 打包。`npm run bundle`、`npm run verify` 和 `npm start` 的完整流程见[仓库首页](../../README.md)。这些命令均不会自动部署。上文的 Agent Skill 安装命令仍使用[原始发布仓库](https://github.com/BryanSer/NaNa)，Python 技能示例继续在本游戏目录 `games/nana/` 下运行。
 
 ---
 

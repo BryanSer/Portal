@@ -91,6 +91,8 @@ python3 skills/samedream-player/scripts/samedream_agent.py emote    --room {ROOM
 
 项目基于 **Kotlin Multiplatform** 实现前后端与多端规则引擎共享（100% 单一规则真源）：
 
+本目录位于 Portal 的单一 Gradle 多模块工程中。四个游戏模块的路径为 `:games:dream:shared-core`、`:games:dream:shared-protocol`、`:games:dream:composeApp` 和 `:games:dream:server`，共用根目录的 Wrapper、版本清单和 Yarn 锁文件。浏览器操作与网络连接分别依赖 `:platform:browser` 和 `:platform:networking` 两个 KMP 模块。
+
 ```text
 .
 ├── shared-core/          # KMP 核心规则引擎、12件家具图鉴、14种心愿求值与高亮追踪、
@@ -121,41 +123,46 @@ python3 skills/samedream-player/scripts/samedream_agent.py emote    --room {ROOM
 
 ### 环境要求
 - **JDK 17+**
-- **Node.js 22+**（门户及 Worker 工具需要）
+- **Node.js 22.18+**（门户及 Worker 工具需要）
 
 ### 1. 初始化本地配置（不会提交至 Git）
 
-所有本机专用参数（Gradle 代理、本地服务端口、CORS 白名单、自定义部署域名等）统一通过 git-ignored 的 `local.properties` 注入 Gradle 与部署脚本：
+以下开发与构建命令均在 Portal 仓库根目录运行。本机配置仍放在本游戏的 `games/dream/local.properties`，该文件已被 Git 忽略，根 Gradle 与部署工具会读取它。
 
 ```bash
-cp local.properties.example local.properties
-# 按需编辑 local.properties（例如配置本机代理或部署域名）
+cp games/dream/local.properties.example games/dream/local.properties
+# 按需编辑 games/dream/local.properties
 ```
 
 ### 2. 运行测试与本地启动
 
 ```bash
 # 运行核心规则引擎、随机关卡压力测试与 Ktor 服务端集成测试
-./gradlew :shared-core:jvmTest :server:test
+./gradlew :games:dream:shared-core:jvmTest :games:dream:server:test
 
-# 本地启动 Ktor 权威联机服务端（默认端口 8080，读取 local.properties 配置）
-./gradlew :server:run
+# 本地启动 Ktor 权威联机服务端（默认端口 8080）
+./gradlew :games:dream:server:run
 
 # 本地启动 Compose WasmJS 开发服务器
-./gradlew :composeApp:wasmJsBrowserDevelopmentRun
+./gradlew :games:dream:composeApp:wasmJsBrowserDevelopmentRun
 ```
 
 ### 在 Portal 中构建
 
-本项目与另一款游戏共用仓库根目录的 Gradle 版本清单、Kotlin 平台源码、Webpack 规则和 Worker 工具。请保留完整仓库目录。在本游戏目录中运行以下命令可回到仓库根目录进行构建。
+保留完整仓库目录，在仓库根目录构建同梦。单游戏任务会运行测试，生成规则引擎 JS 与 Wasm 客户端产物，npm 命令还会打包发布资源。
 
 ```sh
-cd ../..
 npm ci
 npm run build:dream
+
+# 只运行 Gradle 的单游戏构建与测试
+./gradlew :games:dream:build
+
+# 运行两款游戏的核心与服务端测试
+./gradlew :check
 ```
 
-需要同时运行门户与两款游戏时，按[仓库首页](../../README.md)的完整步骤执行。单独构建、打包和测试都不会自动部署。上文的 Agent Skill 安装命令仍使用[原始发布仓库](https://github.com/BryanSer/SameDream)，当前源码位于本目录的 `skills/` 下。
+需要同时构建两款游戏时使用 `npm run build`，它只调用一次根 Gradle，再由 Python 打包。`npm run bundle`、`npm run verify` 和 `npm start` 的完整流程见[仓库首页](../../README.md)。这些命令均不会自动部署。上文的 Agent Skill 安装命令仍使用[原始发布仓库](https://github.com/BryanSer/SameDream)，Python 技能示例继续在本游戏目录 `games/dream/` 下运行。
 
 ---
 

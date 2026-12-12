@@ -1,9 +1,11 @@
 # ==============================================================================
 # Same Dream - Local Machine Configuration Template
-# Copy this file to `local.properties` (git-ignored) and fill in your values.
+# From the Portal repository root, copy this file to
+# games/dream/local.properties (git-ignored) and fill in your values.
+# Keep that game-local path when using the root Gradle build.
 # ==============================================================================
 
-# Optional HTTP/HTTPS proxy injected automatically into Gradle (settings.gradle.kts)
+# Optional HTTP/HTTPS proxy read by the root settings.gradle.kts
 # http.proxyHost=127.0.0.1
 # http.proxyPort=8080
 # https.proxyHost=127.0.0.1
@@ -14,13 +16,13 @@
 # When served over http/https, the web app automatically uses window.location.origin.
 samedream.defaultServerUrl=http://localhost:8080
 
-# Local Ktor server runtime settings (injected into `:server:run`)
+# Local Ktor runtime settings for ./gradlew :games:dream:server:run
 samedream.server.port=8080
 samedream.server.dbPath=samedream_levels.db
 # Comma-separated extra CORS allowed hosts for Ktor server (e.g. play.example.com)
 samedream.server.allowedHosts=
 
-# Optional Cloudflare Worker deployment settings (read by deploy/cloudflare-web/cloudflare.config.ts)
+# Optional Cloudflare Worker settings read by games/dream/deploy/cloudflare-web/cloudflare.config.ts
 cloudflare.workerName=samedream-web
 # Comma-separated custom domains (leave blank to deploy to *.workers.dev)
 cloudflare.domain=samedream.app,dream.samedream.app

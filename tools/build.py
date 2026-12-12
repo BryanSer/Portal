@@ -50,16 +50,14 @@ def portal():
     print("portal → deploy/portal/public")
 
 
-def build_game(game, origin, offline):
+def build_games(target, origin, offline):
     env = dict(os.environ, SHARED_ASSETS_ORIGIN=origin)
     command = ["./gradlew", "--no-daemon", "--max-workers=2"]
     if offline:
         env["YARN_OFFLINE"] = "true"
         command.append("--offline")
-    command += [":shared-core:jvmTest", ":server:test",
-                ":shared-core:jsBrowserProductionLibraryDistribution",
-                ":composeApp:wasmJsBrowserDistribution"]
-    subprocess.run(command, cwd=ROOT / "games" / game, env=env, check=True)
+    command.append(":build" if target == "all" else f":games:{target}:build")
+    subprocess.run(command, cwd=ROOT, env=env, check=True)
 
 
 def place_asset(source, folder, public, origin):
@@ -145,12 +143,12 @@ def main():
         parser.error("SHARED_ASSETS_ORIGIN must be a plain HTTP(S) origin")
     if args.target in ("portal", "all"):
         portal()
+    games = [game for game in ENTRIES if args.target in ("all", game)]
+    if games and not args.skip_gradle:
+        build_games(args.target, origin, args.offline)
     hashes = set()
-    for game in ENTRIES:
-        if args.target in ("all", game):
-            if not args.skip_gradle:
-                build_game(game, origin, args.offline)
-            hashes.update(package_game(game, origin))
+    for game in games:
+        hashes.update(package_game(game, origin))
     if len(hashes) > 1:
         raise ValueError("Games use different Skiko runtimes")
 

@@ -1,10 +1,10 @@
 import java.util.Properties
 
-rootProject.name = "samedream"
+rootProject.name = "portal"
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 // Load optional git-ignored local.properties early so local proxy/mirror settings apply to dependency resolution
-val localPropsFile = file("local.properties")
+val localPropsFile = file("games/dream/local.properties")
 if (localPropsFile.isFile) {
     val localProps = Properties().apply {
         localPropsFile.inputStream().use { load(it) }
@@ -32,16 +32,15 @@ pluginManagement {
 }
 
 dependencyResolutionManagement {
-    versionCatalogs {
-        create("libs") { from(files("../../gradle/libs.versions.toml")) }
-    }
     repositories {
         google()
         mavenCentral()
     }
 }
 
-include(":shared-core")
-include(":shared-protocol")
-include(":server")
-include(":composeApp")
+include(":platform:browser", ":platform:networking")
+
+for (game in listOf("dream", "nana")) {
+    include(":games:$game:shared-core", ":games:$game:shared-protocol")
+    include(":games:$game:composeApp", ":games:$game:server")
+}

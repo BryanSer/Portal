@@ -65,57 +65,18 @@ flowchart TB
 
 ## 二、KMP 多模块 Gradle 工程分层
 
-项目采用标准的 Kotlin Multiplatform + Ktor 3 Monorepo 结构（5 个核心模块）：
+同梦与 Nana 属于同一个 [Portal Gradle 工程](../../settings.gradle.kts)。仓库根目录提供 Wrapper、[版本清单](../../gradle/libs.versions.toml)和 Kotlin/JS 的 Yarn 锁文件。同梦的游戏模块位于 `:games:dream`，Nana 位于 `:games:nana`。每个游戏都能独立构建。
 
-```text
-decorum-kmp/
-├── settings.gradle.kts
-├── gradle/libs.versions.toml         # 集中版本管理 (Kotlin 2.x, CMP 1.12+, Ktor 3.x, Serialization, FileKit)
-│
-├── shared-core/                      # [KMP: jvm, wasmJs, android, ios] 纯业务逻辑（零网络、零UI）
-│   └── src/commonMain/kotlin/
-│       ├── model/                    # HouseState, RoomId, SlotType, ItemStyle, ItemColor, DecorItem
-│       ├── condition/                # ConditionAst (sealed interface), ConditionEvaluator, ConditionFormatterZh
-│       ├── engine/                   # GameRules, ActionValidator, MatchReducer (纯函数状态机)
-│       ├── level/                    # LevelSchemaV1, LevelCodec (JSON + 压缩分享码)
-│       └── solver/                   # LevelSolvabilityChecker (分片协程 CSP 求解器)
-│
-├── shared-protocol/                  # [KMP: jvm, wasmJs, android, ios] C/S 通信契约
-│   └── src/commonMain/kotlin/
-│       ├── dto/                      # ClientGameSnapshot, PublicPlayerView, HistoryEntry
-│       ├── ws/                       # ClientPacket (Intent), ServerPacket (Event/Snapshot)
-│       └── rest/                     # CreateRoomRequest/Response, PresetLevelMeta
-│
-├── shared-ui/                        # [KMP Compose: wasmJs, android, jvmDesktop] 全端共享 UI 与 MVI
-│   └── src/
-│       ├── commonMain/
-│       │   ├── composeResources/     # 压缩优化后的 E3 像素 WebP/PNG 资产 (assets/e3-pixel/)
-│       │   ├── network/              # Ktor Client 封装 + 重连管理器 + expect createHttpClient()
-│       │   ├── state/                # LobbyStore, RoomStore, EditorStore (MVI)
-│       │   ├── ui/theme/             # E3 奶油粉彩色板、圆角像素卡片样式与排版体系
-│       │   ├── ui/board/             # 5层E3房屋画板 (HouseBoardCanvas / RoomOverlay / SlotPicker)
-│       │   ├── ui/screens/           # LobbyScreen, WaitingRoomScreen, GamePlayScreen, LevelEditorScreen
-│       │   └── platform/             # expect 接口: 剪贴板 / URL Hash 读写 / FileKit 文件导入导出
-│       ├── wasmJsMain/               # Ktor Js Engine, 浏览器 window.location.hash & Clipboard 互操作
-│       ├── androidMain/              # Ktor OkHttp Engine, Android 触控与返回键适配
-│       └── desktopMain/              # Ktor CIO Engine, 桌面窗口适配
-│
-├── composeApp/                       # 极薄的各端启动外壳 (Web index.html + ComposeViewport / Android Activity / Desktop main)
-│
-└── server/                           # [JVM Only] Ktor 3 权威联机服务端
-    └── src/main/kotlin/
-        ├── Application.kt            # Netty 启动、WebSockets/ContentNegotiation/CORS/StatusPages 插件
-        ├── routes/                   # RestRoutes (/api/rooms, /api/levels), WsRoomRoutes (/ws/room/{code})
-        ├── room/                     # RoomRegistry, RoomActor, StateProjector, RoomCleaner
-        ├── auth/                     # SessionTokenManager (无账号轻量匿名会话 + 断线重连凭证)
-        └── storage/                  # 内存房间表 + 轻量 SQLite/JSON 社区公开关卡库 (无需用户账号表)
-```
+| 模块 | 编译目标 | 职责与依赖 |
+| --- | --- | --- |
+| `:games:dream:shared-core` | JVM、Wasm、JS | 房屋模型、条件引擎、关卡生成与求解。JS 产物供同梦 Worker 使用 |
+| `:games:dream:shared-protocol` | JVM、Wasm | 定义房间消息与 DTO，依赖同梦的规则模块 |
+| `:games:dream:composeApp` | Wasm | 大厅、画板、关卡工坊、教程及浏览器入口。依赖同梦规则、协议与两个公共模块 |
+| `:games:dream:server` | JVM | 可选的 Ktor 服务端，依赖同梦规则和协议 |
+| `:platform:browser` | Wasm | 浏览器存储、页面跳转与剪贴板操作，由两款游戏共用 |
+| `:platform:networking` | Wasm | 房间连接和心跳，由各游戏解码及处理业务消息 |
 
-**依赖方向铁律**（严格有向无环图 DAG）：
-* `shared-core` 零外部框架依赖（仅依赖 `kotlinx-serialization-json` 与 `kotlinx-coroutines-core`）。
-* `shared-protocol` 仅依赖 `shared-core`。
-* `server` 依赖 `shared-core` + `shared-protocol` + Ktor Server（Netty）。
-* `shared-ui` 依赖 `shared-core` + `shared-protocol` + Compose Multiplatform + Ktor Client + FileKit。
+在仓库根目录运行 `./gradlew :games:dream:build` 生成同梦客户端和 JS 规则引擎。运行 `npm run build:dream` 还会完成资源打包。未来的其他客户端目标可沿用规则和协议，当前 Web 界面位于 `composeApp`。
 
 ---
 
@@ -280,7 +241,7 @@ stateDiagram-v2
 
 ---
 
-## 六、Compose Multiplatform 客户端架构与 UI 设计（`shared-ui`）
+## 六、Compose Multiplatform 客户端架构与 UI 设计（`composeApp`）
 
 ### 6.1 页面导航与 MVI 状态管理
 

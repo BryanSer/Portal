@@ -3,11 +3,13 @@ kotlin = "2.1.21"
 compose-multiplatform = "1.9.3"
 ktor = "3.1.2"
 coroutines = "1.10.1"
+browser = "0.3.1"
 serialization = "1.8.0"
 logback = "1.5.16"
 sqlite = "3.49.1.0"
 
 [libraries]
+kotlinx-browser = { module = "org.jetbrains.kotlinx:kotlinx-browser", version.ref = "browser" }
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization" }

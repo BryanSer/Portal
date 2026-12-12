@@ -12,6 +12,7 @@ kotlin {
         browser()
     }
     js(IR) {
+        outputModuleName.set("samedream-shared-core")
         browser()
         useEsModules()
         binaries.library()
@@ -29,4 +30,3 @@ kotlin {
         }
     }
 }
-
