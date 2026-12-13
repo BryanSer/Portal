@@ -26,6 +26,8 @@ import androidx.compose.ui.unit.sp
 import app.samedream.nana.core.engine.NanaRules
 import app.samedream.nana.core.model.*
 import app.samedream.nana.ui.components.*
+import app.samedream.nana.ui.platform.LocalPlayerTextVisible
+import app.samedream.nana.ui.platform.PlayerText
 import app.samedream.nana.ui.platform.buildInviteUrl
 import app.samedream.nana.ui.platform.copyTextToClipboard
 import app.samedream.nana.ui.session.FloatingEmote
@@ -48,6 +50,7 @@ fun GamePlayScreen(
     onLeave: () -> Unit,
     onShowRules: () -> Unit,
     onCopiedInvite: (String) -> Unit,
+    isOverlayOpen: Boolean,
 ) {
     val me = view.players.firstOrNull { it.playerId == myPlayerId }
     val opponents = remember(view.players, myPlayerId) {
@@ -312,12 +315,13 @@ fun GamePlayScreen(
                         border = BorderStroke(1.5.dp, NanaColors.GoldSeven),
                         shadowElevation = 4.dp,
                     ) {
-                        Text(
+                        PlayerText(
                             text = "${ev.emote.glyph} ${ev.nickname}: ${ev.emote.labelZh}",
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
                             fontSize = if (isMobile) 11.sp else 12.sp,
                             fontWeight = FontWeight.Bold,
                             color = NanaColors.InkDark,
+                            singleLine = true,
                         )
                     }
                 }
@@ -326,15 +330,17 @@ fun GamePlayScreen(
 
         // Victory Celebration Overlay
         if (view.phase == GamePhase.FINISHED) {
-            VictoryOverlay(
-                view = view,
-                isHost = view.hostPlayerId == myPlayerId || isSoloMode,
-                isSoloMode = isSoloMode,
-                isMobile = isMobile,
-                onPlayAgain = onPlayAgain,
-                onReturnToLobby = onReturnToLobby,
-                onLeave = onLeave,
-            )
+            CompositionLocalProvider(LocalPlayerTextVisible provides !isOverlayOpen) {
+                VictoryOverlay(
+                    view = view,
+                    isHost = view.hostPlayerId == myPlayerId || isSoloMode,
+                    isSoloMode = isSoloMode,
+                    isMobile = isMobile,
+                    onPlayAgain = onPlayAgain,
+                    onReturnToLobby = onReturnToLobby,
+                    onLeave = onLeave,
+                )
+            }
         }
     }
 }
@@ -420,12 +426,11 @@ private fun TurnCalloutBanner(
             verticalArrangement = Arrangement.spacedBy(7.dp),
         ) {
             if (isMobile) {
-                Text(
+                PlayerText(
                     text = message,
                     color = fg,
                     fontSize = 12.5.sp,
                     fontWeight = FontWeight.ExtraBold,
-                    lineHeight = 17.sp,
                 )
                 if (isResolving) {
                     if (!iConfirmed) {
@@ -451,7 +456,7 @@ private fun TurnCalloutBanner(
                             color = NanaColors.SageBg,
                             border = BorderStroke(1.2.dp, NanaColors.SageGreen),
                         ) {
-                            Text(
+                            PlayerText(
                                 text = "✓ 你已确认（等待 ${waitingNames.joinToString("、")}）",
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
                                 color = NanaColors.SageGreen,
@@ -468,7 +473,7 @@ private fun TurnCalloutBanner(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(
+                    PlayerText(
                         text = message,
                         modifier = Modifier.weight(1f),
                         color = fg,
@@ -496,11 +501,12 @@ private fun TurnCalloutBanner(
                             }
                         } else {
                             Surface(
+                                modifier = Modifier.widthIn(max = 260.dp),
                                 shape = RoundedCornerShape(9.dp),
                                 color = NanaColors.SageBg,
                                 border = BorderStroke(1.2.dp, NanaColors.SageGreen),
                             ) {
-                                Text(
+                                PlayerText(
                                     text = "✓ 你已确认（等待 ${waitingNames.joinToString("、")}）",
                                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
                                     color = NanaColors.SageGreen,
@@ -523,6 +529,7 @@ private fun TurnCalloutBanner(
                     requiredHumans.forEach { p ->
                         val ok = p.playerId in view.resolutionConfirmedPlayerIds
                         TagChip(
+                            playerLabel = true,
                             text = if (ok) "✓ ${p.nickname}" else "... ${p.nickname}",
                             bg = if (ok) NanaColors.SageBg else NanaColors.PaperSurface,
                             fg = if (ok) NanaColors.SageGreen else NanaColors.InkMuted,
@@ -584,13 +591,12 @@ private fun OpponentSeatCard(
                             .clip(CircleShape)
                             .background(if (player.isConnected) NanaColors.SageGreen else NanaColors.InkLight)
                     )
-                    Text(
+                    PlayerText(
                         text = player.nickname,
                         fontSize = if (isMobile) 12.sp else 13.5.sp,
                         fontWeight = FontWeight.ExtraBold,
                         color = NanaColors.InkDark,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
+                        singleLine = true,
                         modifier = Modifier.weight(1f, fill = false),
                     )
                     if (player.isBot && !isMobile) TagChip("AI", NanaColors.CobaltBg, NanaColors.CobaltBlue)
@@ -747,12 +753,11 @@ private fun CurrentRevealsStrip(
                             cornerTag = "${slotIdx + 1}",
                         )
                     }
-                    Text(
+                    PlayerText(
                         text = srcText,
                         fontSize = 9.5.sp,
                         color = NanaColors.InkMuted,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
+                        singleLine = true,
                         textAlign = TextAlign.Center,
                     )
                 }
@@ -1173,11 +1178,12 @@ private fun VictoryOverlay(
                         color = NanaColors.GoldSeven,
                     )
                 }
-                Text(
+                PlayerText(
                     text = "${view.winnerNickname ?: "冠军"} 获胜！",
                     fontSize = if (isMobile) 20.sp else 24.sp,
                     fontWeight = FontWeight.Black,
                     color = NanaColors.GoldSeven,
+                    textAlign = TextAlign.Center,
                 )
                 Text(
                     text = view.winReason?.labelZh.orEmpty(),
@@ -1222,13 +1228,12 @@ private fun VictoryOverlay(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Text(
+                            PlayerText(
                                 text = p.nickname + if (p.playerId == view.winnerId) " ★" else "",
                                 fontSize = 13.sp,
                                 fontWeight = if (p.playerId == view.winnerId) FontWeight.ExtraBold else FontWeight.Medium,
                                 color = if (p.playerId == view.winnerId) NanaColors.GoldSeven else NanaColors.InkDark,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
+                                singleLine = true,
                                 modifier = Modifier.weight(1f),
                             )
                             Spacer(Modifier.width(8.dp))

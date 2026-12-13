@@ -15,7 +15,8 @@
     "start": "node tools/preview.cjs",
     "test:portal": "node tests/portal.cjs",
     "test:workers": "node tests/workers.cjs",
-    "verify": "npm test && npm run test:workers && npm run test:portal && npm run test:smoke"
+    "test:nicknames": "node tests/nana-nicknames.cjs",
+    "verify": "npm test && npm run test:workers && npm run test:portal && npm run test:smoke && npm run test:nicknames"
   },
   "devDependencies": {
     "miniflare": "5.20261208.0",

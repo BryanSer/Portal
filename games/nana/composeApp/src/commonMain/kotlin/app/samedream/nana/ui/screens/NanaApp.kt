@@ -25,6 +25,8 @@ import app.samedream.nana.ui.components.CardHighlightState
 import app.samedream.nana.ui.components.NanaFaceUpCard
 import app.samedream.nana.ui.components.tactileSelectAnimation
 import app.samedream.nana.ui.platform.WebHtmlBlock
+import app.samedream.nana.ui.platform.LocalPlayerTextVisible
+import app.samedream.nana.ui.platform.NicknameInput
 import app.samedream.nana.ui.platform.buildAgentGuideUrl
 import app.samedream.nana.ui.platform.defaultServerBaseUrl
 import app.samedream.nana.ui.platform.openExternalUrl
@@ -50,64 +52,68 @@ fun NanaApp(
         }
 
         val view = uiState.view
-        when {
-            view == null -> HomeLobbyScreen(
-                initialJoinRoomCode = initialJoinRoomCode,
-                savedNickname = remember { controller.loadSavedNickname() },
-                savedSessionRoomCode = uiState.savedSession?.roomCode,
-                globalStats = uiState.globalStats,
-                isConnecting = uiState.isConnecting,
-                errorBanner = uiState.errorBanner,
-                onCreateOnline = { nick, mode ->
-                    controller.createOnlineRoom(serverBaseUrl, nick, mode)
-                },
-                onJoinOnline = { code, nick, takeover ->
-                    controller.joinOnlineRoom(serverBaseUrl, code, nick, takeover)
-                },
-                onReconnectSaved = {
-                    controller.reconnectSavedSession(serverBaseUrl)
-                },
-                onDismissSaved = {
-                    controller.clearSavedSession()
-                },
-                onStartSolo = { nick, playerCount, mode ->
-                    controller.startSoloPractice(nick, playerCount, mode)
-                },
-                onShowRules = { showRules = true },
-                isOverlayOpen = showRules,
-            )
+        val showTableText = !showRules && view?.phase != GamePhase.FINISHED
+        CompositionLocalProvider(LocalPlayerTextVisible provides showTableText) {
+            when {
+                view == null -> HomeLobbyScreen(
+                    initialJoinRoomCode = initialJoinRoomCode,
+                    savedNickname = remember { controller.loadSavedNickname() },
+                    savedSessionRoomCode = uiState.savedSession?.roomCode,
+                    globalStats = uiState.globalStats,
+                    isConnecting = uiState.isConnecting,
+                    errorBanner = uiState.errorBanner,
+                    onCreateOnline = { nick, mode ->
+                        controller.createOnlineRoom(serverBaseUrl, nick, mode)
+                    },
+                    onJoinOnline = { code, nick, takeover ->
+                        controller.joinOnlineRoom(serverBaseUrl, code, nick, takeover)
+                    },
+                    onReconnectSaved = {
+                        controller.reconnectSavedSession(serverBaseUrl)
+                    },
+                    onDismissSaved = {
+                        controller.clearSavedSession()
+                    },
+                    onStartSolo = { nick, playerCount, mode ->
+                        controller.startSoloPractice(nick, playerCount, mode)
+                    },
+                    onShowRules = { showRules = true },
+                    isOverlayOpen = showRules,
+                )
 
-            view.phase == GamePhase.LOBBY -> WaitingRoomScreen(
-                view = view,
-                myPlayerId = uiState.myPlayerId,
-                errorBanner = uiState.errorBanner,
-                infoBanner = uiState.infoBanner,
-                onToggleReady = controller::setReady,
-                onUpdateSettings = controller::updateSettings,
-                onAddBot = controller::addBot,
-                onRemoveBot = controller::removeBot,
-                onStartGame = controller::startGame,
-                onLeave = controller::leaveRoom,
-                onCopiedInvite = controller::showInfo,
-                onShowRules = { showRules = true },
-            )
+                view.phase == GamePhase.LOBBY -> WaitingRoomScreen(
+                    view = view,
+                    myPlayerId = uiState.myPlayerId,
+                    errorBanner = uiState.errorBanner,
+                    infoBanner = uiState.infoBanner,
+                    onToggleReady = controller::setReady,
+                    onUpdateSettings = controller::updateSettings,
+                    onAddBot = controller::addBot,
+                    onRemoveBot = controller::removeBot,
+                    onStartGame = controller::startGame,
+                    onLeave = controller::leaveRoom,
+                    onCopiedInvite = controller::showInfo,
+                    onShowRules = { showRules = true },
+                )
 
-            else -> GamePlayScreen(
-                view = view,
-                myPlayerId = uiState.myPlayerId,
-                isSoloMode = uiState.isSoloMode,
-                errorBanner = uiState.errorBanner,
-                infoBanner = uiState.infoBanner,
-                emotes = uiState.emotes,
-                onReveal = controller::revealCard,
-                onConfirmResolution = controller::confirmResolution,
-                onSendEmote = controller::sendEmote,
-                onPlayAgain = controller::startGame,
-                onReturnToLobby = controller::returnToLobby,
-                onLeave = controller::leaveRoom,
-                onShowRules = { showRules = true },
-                onCopiedInvite = controller::showInfo,
-            )
+                else -> GamePlayScreen(
+                    view = view,
+                    myPlayerId = uiState.myPlayerId,
+                    isSoloMode = uiState.isSoloMode,
+                    isOverlayOpen = showRules,
+                    errorBanner = uiState.errorBanner,
+                    infoBanner = uiState.infoBanner,
+                    emotes = uiState.emotes,
+                    onReveal = controller::revealCard,
+                    onConfirmResolution = controller::confirmResolution,
+                    onSendEmote = controller::sendEmote,
+                    onPlayAgain = controller::startGame,
+                    onReturnToLobby = controller::returnToLobby,
+                    onLeave = controller::leaveRoom,
+                    onShowRules = { showRules = true },
+                    onCopiedInvite = controller::showInfo,
+                )
+            }
         }
 
         if (showRules) {
@@ -301,14 +307,11 @@ private fun HomeLobbyScreen(
                             modifier = Modifier.fillMaxWidth().padding(12.dp),
                             verticalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
-                            OutlinedTextField(
+                            NicknameInput(
                                 value = nickname,
                                 onValueChange = { if (it.length <= 14) nickname = it },
-                                label = { Text("你的昵称（免注册即玩）", fontSize = 12.sp) },
-                                placeholder = { Text("输入昵称，如：阿七") },
-                                singleLine = true,
-                                modifier = Modifier.fillMaxWidth(),
-                                shape = RoundedCornerShape(10.dp),
+                                isVisible = !isOverlayOpen,
+                                modifier = Modifier.fillMaxWidth().height(56.dp),
                             )
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
@@ -342,14 +345,11 @@ private fun HomeLobbyScreen(
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            OutlinedTextField(
+                            NicknameInput(
                                 value = nickname,
                                 onValueChange = { if (it.length <= 14) nickname = it },
-                                label = { Text("你的昵称（免注册即玩）", fontSize = 12.sp) },
-                                placeholder = { Text("输入昵称，如：阿七") },
-                                singleLine = true,
-                                modifier = Modifier.weight(1f),
-                                shape = RoundedCornerShape(10.dp),
+                                isVisible = !isOverlayOpen,
+                                modifier = Modifier.weight(1f).height(56.dp),
                             )
                             OutlinedButton(
                                 onClick = onShowRules,

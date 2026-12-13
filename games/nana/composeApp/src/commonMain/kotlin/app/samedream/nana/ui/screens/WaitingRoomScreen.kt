@@ -22,6 +22,7 @@ import app.samedream.nana.core.engine.NanaRules
 import app.samedream.nana.core.model.GameMode
 import app.samedream.nana.core.model.ProjectedNanaView
 import app.samedream.nana.ui.platform.buildAgentInviteUrl
+import app.samedream.nana.ui.platform.PlayerText
 import app.samedream.nana.ui.platform.buildInviteUrl
 import app.samedream.nana.ui.platform.copyTextToClipboard
 import app.samedream.nana.ui.theme.NanaButtonStyles
@@ -303,13 +304,12 @@ fun WaitingRoomScreen(
                                             .clip(CircleShape)
                                             .background(if (p.isConnected) NanaColors.SageGreen else NanaColors.InkLight)
                                     )
-                                    Text(
+                                    PlayerText(
                                         text = "${p.seatIndex + 1}号 · ${p.nickname}${if (isMe) "(你)" else ""}",
                                         fontSize = if (isMobile) 13.sp else 14.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = NanaColors.InkDark,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
+                                        singleLine = true,
                                         modifier = Modifier.weight(1f, fill = false),
                                     )
                                     if (pIsHost) {
@@ -497,7 +497,7 @@ internal fun BannerStrip(text: String, isError: Boolean) {
         color = if (isError) NanaColors.AlertRedBg else NanaColors.SageBg,
         border = BorderStroke(1.dp, if (isError) NanaColors.AlertRed else NanaColors.SageGreen),
     ) {
-        Text(
+        PlayerText(
             text = text,
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
             color = if (isError) NanaColors.AlertRed else NanaColors.SageGreen,
@@ -508,13 +508,17 @@ internal fun BannerStrip(text: String, isError: Boolean) {
 }
 
 @Composable
-internal fun TagChip(text: String, bg: Color, fg: Color) {
+internal fun TagChip(text: String, bg: Color, fg: Color, playerLabel: Boolean = false) {
     Box(
         modifier = Modifier
             .clip(RoundedCornerShape(6.dp))
             .background(bg)
             .padding(horizontal = 7.dp, vertical = 2.dp)
     ) {
-        Text(text = text, color = fg, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+        if (playerLabel) {
+            PlayerText(text = text, color = fg, fontSize = 11.sp, fontWeight = FontWeight.Bold, singleLine = true)
+        } else {
+            Text(text = text, color = fg, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+        }
     }
 }
